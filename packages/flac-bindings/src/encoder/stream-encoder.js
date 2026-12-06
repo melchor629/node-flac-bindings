@@ -1,5 +1,5 @@
 import { Transform } from 'node:stream'
-import debug from 'debug'
+import { createDebug } from 'obug'
 import { Encoder } from '../api.js'
 import BaseEncoder from './helper.js'
 
@@ -11,7 +11,7 @@ class StreamEncoder extends Transform {
       defaultEncoding: undefined,
       encoding: undefined,
     })
-    this._debug = debug('flac:encoder:stream')
+    this._debug = createDebug('flac:encoder:stream')
     this._baseEncoder = new BaseEncoder(
       options,
       (builder) => builder.buildWithStreamAsync(this._writeFlac.bind(this), null, null, null),

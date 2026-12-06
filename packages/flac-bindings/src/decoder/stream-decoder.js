@@ -1,5 +1,5 @@
 import stream from 'node:stream'
-import debug from 'debug'
+import { createDebug } from 'obug'
 import * as flac from '../api.js'
 
 class StreamDecoder extends stream.Transform {
@@ -10,7 +10,7 @@ class StreamDecoder extends stream.Transform {
       defaultEncoding: undefined,
       encoding: undefined,
     })
-    this._debug = debug('flac:decoder:stream')
+    this._debug = createDebug('flac:decoder:stream')
     this._builder = new flac.DecoderBuilder()
     this._dec = null
     this._oggStream = options.isOggStream || false

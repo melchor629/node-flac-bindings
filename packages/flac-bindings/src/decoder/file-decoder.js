@@ -1,11 +1,11 @@
 import { Readable } from 'node:stream'
-import debug from 'debug'
+import { createDebug } from 'obug'
 import * as flac from '../api.js'
 
 class FileDecoder extends Readable {
   constructor(options = {}) {
     super(options)
-    this._debug = debug('flac:decoder:file')
+    this._debug = createDebug('flac:decoder:file')
     this._builder = new flac.DecoderBuilder()
     this._dec = undefined
     this._oggStream = options.isOggStream || false

@@ -27,11 +27,10 @@
   "license": "ISC",
   "dependencies": {
     "cmake-js": "^8.0.0",
-    "debug": "^4.3.4",
+    "obug": "^3.0.0",
     "node-addon-api": "^8.5.0"
   },
   "devDependencies": {
-    "@types/debug": "^4.1.7",
     "@types/node": "^24.0.0",
     "@types/tar-stream": "^3.0.0",
     "detect-libc": "^2.1.2",

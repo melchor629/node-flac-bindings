@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module'
-import debug from 'debug'
 import detectLibc from 'detect-libc'
+import { createDebug } from 'obug'
 
-const log = debug('flac:native')
+const log = createDebug('flac:native')
 const require = createRequire(import.meta.url)
 
 const libc = detectLibc.familySync()

@@ -107,13 +107,14 @@ You need node version that supports v8 N-API ([see compatibility table](https://
 
 ## Debug the library
 
-When using `StreamEncoder`, `StreamDecoder`, `FileEncoder` or `FileDecoder`, and something does not work properly, you can enable verbose/debug logs by defining the environment variable `DEBUG=flac:*` (see [debug](https://www.npmjs.com/package/debug) package for more information). Each class has its own namespace, so you can enable debug logs only for some of them. See below the list of namespaces:
+When using `StreamEncoder`, `StreamDecoder`, `FileEncoder` or `FileDecoder`, and something does not work properly, you can enable verbose/debug logs by defining the environment variable `DEBUG=flac:*` (see [obug](https://www.npmjs.com/package/obug) package for more information). Each class has its own namespace, so you can enable debug logs only for some of them. See below the list of namespaces:
 
 - `StreamEncoder`: `flac:encoder:stream`
 - `FileEncoder`: `flac:encoder:file`
 - `StreamDecoder`: `flac:decoder:stream`
 - `FileDecoder`: `flac:decoder:file`
-- The `post-install` script: `flac:build`
+- The `post-install` script from `flac-bindings-lib`: `flac:build`
+- Looking for native bindings: `flac:native`
 
 > !! These logs can be useful when creating a new issue.
 

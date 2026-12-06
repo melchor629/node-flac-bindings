@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import debug from 'debug'
+import { createDebug } from 'obug'
 
-const log = debug('flac:native')
+const log = createDebug('flac:native')
 const moduleRoot = dirname(fileURLToPath(import.meta.url))
 const libraryPath = ['build/Debug', 'build/Release']
   .map((p) => join(moduleRoot, p, 'flac-bindings.node'))

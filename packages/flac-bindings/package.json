@@ -44,7 +44,7 @@
   "author": "melchor9000",
   "license": "ISC",
   "dependencies": {
-    "debug": "^4.3.4",
+    "obug": "^3.0.0",
     "detect-libc": "^2.0.1"
   },
   "peerDependencies": {

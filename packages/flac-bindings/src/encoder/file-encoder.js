@@ -1,11 +1,11 @@
 import { Writable } from 'node:stream'
-import debug from 'debug'
+import { createDebug } from 'obug'
 import BaseEncoder from './helper.js'
 
 class FileEncoder extends Writable {
   constructor(options = {}) {
     super({ ...options, decodeStrings: true })
-    this._debug = debug('flac:encoder:file')
+    this._debug = createDebug('flac:encoder:file')
     if (!options.file) {
       throw new Error('No file passed as argument')
     }

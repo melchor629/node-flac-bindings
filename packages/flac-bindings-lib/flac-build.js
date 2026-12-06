@@ -1,8 +1,8 @@
 import cp from 'node:child_process'
 import os from 'node:os'
-import debugFactory from 'debug'
+import { createDebug } from 'obug'
 
-const debug = debugFactory('flac:build')
+const debug = createDebug('flac:build')
 
 const envOpts = {
   useFlacSources: typeof process.env.FLAC_BINDINGS_USE_FLAC_SOURCES === 'string',
