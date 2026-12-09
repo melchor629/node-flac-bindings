@@ -26,7 +26,7 @@
   "author": "melchor9000",
   "license": "ISC",
   "dependencies": {
-    "cmake-js": "^8.0.0",
+    "cmake-js": "^9.0.0",
     "obug": "^3.0.0",
     "node-addon-api": "^8.5.0"
   },
