@@ -49,7 +49,7 @@ const compileProcess = await run(opts.npx, [
   'rebuild',
   `--arch=${opts.arch}`,
   `--CDnapi_build_version=${opts.napiVersion}`,
-  '--CDUSE_FLAC_SOURCES',
+  '--CDUSE_FLAC_SOURCES=ON',
   '-p',
   os.cpus().length.toString(),
 ])

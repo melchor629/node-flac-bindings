@@ -62,7 +62,7 @@ if (await checkBuildDeps()) {
 
 if (envOpts.useFlacSources) {
   debug('Trying to compile bindings using external libflac...')
-  if (run('cmake-js configure --CDUSE_FLAC_SOURCES').status) {
+  if (run('cmake-js configure --CD USE_FLAC_SOURCES=ON').status) {
     process.exit(1)
   }
 }
