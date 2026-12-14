@@ -12,7 +12,7 @@ if [[ ! -z "$1" ]] && [[ "$1" = "rebuild" ]]; then
   cd packages/flac-bindings-lib
   npx cmake-js clean
   npx cmake-js configure --CDCOVERAGE=ON --debug -p 4
-  npx cmake-js build --debug -j4
+  npx cmake-js build --debug -p 4
   cd ../..
 fi
 

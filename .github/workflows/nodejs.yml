@@ -34,7 +34,7 @@ jobs:
         run: |
           cd packages/flac-bindings-lib
           npx cmake-js configure --CDnapi_build_version=${{ matrix.node.napi }}
-          npx cmake-js build -j4
+          npx cmake-js build -p 4
       - name: Lint
         run: npm run lint
       - name: Test
