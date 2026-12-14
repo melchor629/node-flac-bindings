@@ -53,7 +53,7 @@ describe('seekPoint', () => {
     const sp = new SeekPoint()
 
     expect(() => {
-      sp.sampleNumber = null
+      sp.sampleNumber = null!
     }).toThrow()
   })
 
@@ -69,7 +69,7 @@ describe('seekPoint', () => {
     const sp = new SeekPoint()
 
     expect(() => {
-      sp.streamOffset = null
+      sp.streamOffset = null!
     }).toThrow()
   })
 
@@ -85,7 +85,7 @@ describe('seekPoint', () => {
     const sp = new SeekPoint()
 
     expect(() => {
-      sp.frameSamples = null
+      sp.frameSamples = null!
     }).toThrow()
   })
 

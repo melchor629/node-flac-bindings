@@ -21,9 +21,9 @@ describe('async', () => {
       await expect(() => testAsync('exception', (c) => c)).rejects.toThrow()
     })
 
-    describe.each(['resolve', 'reject', 'exception'])('%s', (endMode) => {
+    describe.each(['resolve', 'reject', 'exception'] as const)('%s', (endMode) => {
       it('should call the process callback with all the values using end mode', async () => {
-        const values = []
+        const values: string[] = []
         try {
           await testAsync(endMode, (c) => values.push(c))
         } catch {
@@ -33,7 +33,7 @@ describe('async', () => {
       })
 
       it('should call the process callback, waiting for it, with all the values using end mode', async () => {
-        const values = []
+        const values: string[] = []
         try {
           await testAsync(endMode, (c) => Promise.resolve(values.push(c)))
         } catch {

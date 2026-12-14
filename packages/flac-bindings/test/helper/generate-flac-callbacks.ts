@@ -1,10 +1,13 @@
 import fs from 'node:fs'
+import { Chain, Decoder, Encoder } from '../../src/api'
+
+type Flags = 'r' | 'r+'
 
 const generateFlacCallbacks = {
-  sync: (Class, path, flags) => {
+  sync: (Class: typeof Decoder | typeof Encoder, path: string, flags: Flags) => {
     const fd = fs.openSync(path, flags || 'w+')
     let position = 0
-    const read = (buffer) => {
+    const read = (buffer: Buffer) => {
       const bytes = fs.readSync(fd, buffer, 0, buffer.length, position)
       if (position !== null) {
         position += bytes
@@ -17,23 +20,26 @@ const generateFlacCallbacks = {
       return { bytes, returnValue: Class.ReadStatus.CONTINUE }
     }
 
-    const write = (buffer) => {
+    const write = (buffer: Buffer) => {
       const bytes = fs.writeSync(fd, buffer, 0, buffer.length, position)
       if (position !== null) {
         position += bytes
       }
 
-      return Class.WriteStatus.CONTINUE || Class.WriteStatus.OK
+      return 'CONTINUE' in Class.WriteStatus ? Class.WriteStatus.CONTINUE : Class.WriteStatus.OK
     }
 
-    const seek = (offset) => {
+    const seek = (offset: number) => {
       position = offset
-      return Class.SeekStatus.OK
+      return 'CONTINUE' in Class.SeekStatus ? Class.SeekStatus.CONTINUE : Class.SeekStatus.OK
     }
 
     const tell = () => {
       if (position !== null) {
-        return { offset: position, returnValue: Class.TellStatus.OK }
+        return {
+          offset: position,
+          returnValue: 'CONTINUE' in Class.TellStatus ? Class.TellStatus.CONTINUE : Class.TellStatus.OK,
+        }
       }
 
       return { offset: 0, returnValue: Class.TellStatus.UNSUPPORTED }
@@ -41,7 +47,7 @@ const generateFlacCallbacks = {
 
     const length = () => ({ returnValue: 0, length: fs.fstatSync(fd).size })
 
-    const eof = () => (position !== null ? length() <= position : false)
+    const eof = () => (position !== null ? length().length <= position : false)
 
     const close = () => fs.closeSync(fd)
 
@@ -55,10 +61,10 @@ const generateFlacCallbacks = {
       close,
     }
   },
-  async: async (Class, path, flags) => {
+  async: async (Class: typeof Decoder | typeof Encoder, path: string, flags: Flags) => {
     const fh = await fs.promises.open(path, flags || 'w+')
     let position = 0
-    const read = async (buffer) => {
+    const read = async (buffer: Buffer) => {
       const { bytesRead: bytes } = await fh.read(buffer, 0, buffer.length, position)
       if (position !== null) {
         position += bytes
@@ -71,23 +77,26 @@ const generateFlacCallbacks = {
       return { bytes, returnValue: Class.ReadStatus.CONTINUE }
     }
 
-    const write = async (buffer) => {
+    const write = async (buffer: Buffer) => {
       const { bytesWritten: bytes } = await fh.write(buffer, 0, buffer.length, position)
       if (position !== null) {
         position += bytes
       }
 
-      return Class.WriteStatus.CONTINUE || Class.WriteStatus.OK
+      return 'CONTINUE' in Class.WriteStatus ? Class.WriteStatus.CONTINUE : Class.WriteStatus.OK
     }
 
-    const seek = (offset) => {
+    const seek = (offset: number) => {
       position = offset
-      return Class.SeekStatus.OK
+      return 'CONTINUE' in Class.SeekStatus ? Class.SeekStatus.CONTINUE : Class.SeekStatus.OK
     }
 
     const tell = () => {
       if (position !== null) {
-        return { offset: position, returnValue: Class.TellStatus.OK }
+        return {
+          offset: position,
+          returnValue: 'CONTINUE' in Class.TellStatus ? Class.TellStatus.CONTINUE : Class.TellStatus.OK,
+        }
       }
 
       return { offset: 0, returnValue: Class.TellStatus.UNSUPPORTED }
@@ -95,7 +104,7 @@ const generateFlacCallbacks = {
 
     const length = async () => ({ length: (await fh.stat()).size, returnValue: 0 })
 
-    const eof = async () => (position !== null ? await length() <= position : false)
+    const eof = async () => (position !== null ? (await length()).length <= position : false)
 
     const close = () => fh.close()
 
@@ -109,16 +118,16 @@ const generateFlacCallbacks = {
       close,
     }
   },
-  flacio: async (path, flags) => {
+  flacio: async (path: string, flags: Flags) => {
     const fh = await fs.promises.open(path, flags || 'w+')
     let position = 0
-    const read = async (buffer, sizeOfItem, numberOfItems) => {
+    const read = async (buffer: Buffer, sizeOfItem: number, numberOfItems: number) => {
       const { bytesRead } = await fh.read(buffer, 0, sizeOfItem * numberOfItems, position)
       position += bytesRead
       return bytesRead / sizeOfItem
     }
 
-    const write = async (buffer, sizeOfItem, numberOfItems) => {
+    const write = async (buffer: Buffer, sizeOfItem: number, numberOfItems: number) => {
       const { bytesWritten } = await fh.write(buffer, 0, sizeOfItem * numberOfItems, position)
       position += bytesWritten
       return bytesWritten / sizeOfItem
@@ -126,38 +135,41 @@ const generateFlacCallbacks = {
 
     const length = async () => (await fh.stat()).size
 
-    const seek = (offset, whence) => {
+    const seek = async (offset: number | bigint, whence: 'set' | 'cur' | 'end') => {
       switch (whence) {
         case 'set':
-          position = offset
+          position = Number(offset)
           break
         case 'cur':
-          position += offset
+          position += Number(offset)
           break
         case 'end':
-          position = length() + offset
+          position = await length() + Number(offset)
           break
         default:
-          return 1
+          return -1 as const
       }
-      return 0
+      return 0 as const
     }
 
     const tell = () => position
 
     const eof = async () => (position !== null ? await length() <= position : false)
 
-    const close = () => fh.close()
+    const close = async () => {
+      await fh.close()
+      return 0 as const
+    }
 
     return {
       read,
       write,
       seek,
       tell,
-      length,
+      // length,
       eof,
       close,
-    }
+    } satisfies Chain.IOCallbacks
   },
 }
 

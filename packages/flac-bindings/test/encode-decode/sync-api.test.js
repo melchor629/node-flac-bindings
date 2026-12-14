@@ -1,20 +1,16 @@
-import fs from 'node:fs'
-import tempUntracked from 'temp'
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
-  it,
+  it as baseTest,
 } from 'vitest'
 import { api } from '../../src/index.js'
 import {
   comparePCM,
-  createDeferredScope,
   generateFlacCallbacks,
   joinIntoInterleaved,
   loopPcmAudio,
   pathForFile as fullPathForFile,
+  tempFixture,
 } from '../helper/index.js'
 
 const { audio: pathForFile } = fullPathForFile
@@ -24,26 +20,13 @@ const {
   okData,
   totalSamples,
 } = loopPcmAudio
-const temp = tempUntracked.track()
 
-let tmpFile
-let deferredScope = null
+const it = baseTest.extend('temp', tempFixture)
 
 describe('encode & decode: sync api', () => {
-  beforeEach(() => {
-    tmpFile = temp.openSync('flac-bindings.encode-decode.sync-api')
-    deferredScope = createDeferredScope()
-    fs.closeSync(tmpFile.fd)
-  })
-
-  afterEach(() => {
-    temp.cleanupSync()
-    deferredScope.finalize()
-  })
-
-  it('decode using stream (non-ogg)', () => {
+  it('decode using stream (non-ogg)', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const allBuffers = []
     const dec = new api.DecoderBuilder().buildWithStream(
       callbacks.read,
@@ -70,9 +53,9 @@ describe('encode & decode: sync api', () => {
     comparePCM(okData, finalBuffer, 32)
   })
 
-  it('decode using stream (ogg)', () => {
+  it('decode using stream (ogg)', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('loop.oga'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const allBuffers = []
     const dec = new api.DecoderBuilder().buildWithOggStream(
       callbacks.read,
@@ -162,9 +145,9 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder should be able to seek to a sample', () => {
+  it('decoder should be able to seek to a sample', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder().buildWithStream(
       callbacks.read,
       callbacks.seek,
@@ -186,9 +169,9 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder should be able to decode one chained link', () => {
+  it('decoder should be able to decode one chained link', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('chained.oga'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder().setDecodeChainedStream(true).buildWithOggStream(
       callbacks.read,
       callbacks.seek,
@@ -209,9 +192,9 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder should be able to skip one chained link', () => {
+  it('decoder should be able to skip one chained link', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('chained.oga'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder().setDecodeChainedStream(true).buildWithOggStream(
       callbacks.read,
       callbacks.seek,
@@ -230,9 +213,9 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder should be able to count links', () => {
+  it('decoder should be able to count links', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('chained.oga'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder().setDecodeChainedStream(true).buildWithOggStream(
       callbacks.read,
       callbacks.seek,
@@ -252,9 +235,9 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder fails counting links if are not indexed', () => {
+  it('decoder fails counting links if are not indexed', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('chained.oga'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder().setDecodeChainedStream(true).buildWithOggStream(
       callbacks.read,
       callbacks.seek,
@@ -305,9 +288,9 @@ describe('encode & decode: sync api', () => {
     expect(totalSamples).toBe(496125)
   })
 
-  it('decoder cannot get total samples (stream)', () => {
+  it('decoder cannot get total samples (stream)', ({ onTestFinished }) => {
     const callbacks = generateFlacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const dec = new api.DecoderBuilder()
       .buildWithStream(
         callbacks.read,
@@ -354,9 +337,10 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).toBeNull()
   })
 
-  it('encode using stream (non-ogg)', () => {
+  it('encode using stream (non-ogg)', async ({ onTestFinished, temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const callbacks = generateFlacCallbacks.sync(api.Encoder, tmpFile.path, 'w')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
 
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -376,9 +360,10 @@ describe('encode & decode: sync api', () => {
     comparePCM(okData, tmpFile.path, 24)
   })
 
-  it('encode using stream (ogg)', () => {
+  it('encode using stream (ogg)', async ({ onTestFinished, temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const callbacks = generateFlacCallbacks.sync(api.Encoder, tmpFile.path, 'w+')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
 
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -399,7 +384,8 @@ describe('encode & decode: sync api', () => {
     comparePCM(okData, tmpFile.path, 24, true)
   })
 
-  it('encode using file (non-ogg)', () => {
+  it('encode using file (non-ogg)', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const progressCallbackValues = []
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -418,7 +404,8 @@ describe('encode & decode: sync api', () => {
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encode using file (ogg)', () => {
+  it('encode using file (ogg)', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const progressCallbackValues = []
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -437,7 +424,8 @@ describe('encode & decode: sync api', () => {
     expect(progressCallbackValues).toHaveLength(30)
   })
 
-  it('encode with multi-threading (non-ogg)', async () => {
+  it('encode with multi-threading (non-ogg)', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const cpus = await (import('node:os').then((e) => Math.min(64, e.cpus().length)))
 
     const progressCallbackValues = []
@@ -460,7 +448,8 @@ describe('encode & decode: sync api', () => {
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encode using file with non-interleaved data (non-ogg)', () => {
+  it('encode using file with non-interleaved data (non-ogg)', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const progressCallbackValues = []
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -479,10 +468,11 @@ describe('encode & decode: sync api', () => {
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encoder should emit streaminfo metadata block', () => {
+  it('encoder should emit streaminfo metadata block', async ({ onTestFinished, temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     let metadataBlock = null
     const callbacks = generateFlacCallbacks.sync(api.Encoder, tmpFile.path, 'w')
-    deferredScope.defer(() => callbacks.close())
+    onTestFinished(() => callbacks.close())
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -506,7 +496,8 @@ describe('encode & decode: sync api', () => {
     expect(metadataBlock.totalSamples).toStrictEqual(totalSamples)
   })
 
-  it('encoder process should fail if invalid buffer size is sent', () => {
+  it('encoder process should fail if invalid buffer size is sent', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -520,7 +511,8 @@ describe('encode & decode: sync api', () => {
     expect(enc.finish()).not.toBeNull()
   })
 
-  it('encoder process should fail if invalid number of channels is sent', () => {
+  it('encoder process should fail if invalid number of channels is sent', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -534,7 +526,8 @@ describe('encode & decode: sync api', () => {
     expect(enc.finish()).not.toBeNull()
   })
 
-  it('encoder processInterleaved should fail if invalid buffer size is sent', () => {
+  it('encoder processInterleaved should fail if invalid buffer size is sent', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -548,7 +541,8 @@ describe('encode & decode: sync api', () => {
     expect(enc.finish()).not.toBeNull()
   })
 
-  it('encoder get other properties work', () => {
+  it('encoder get other properties work', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -616,7 +610,8 @@ describe('encode & decode: sync api', () => {
     expect(enc.getNumThreads()).toBe(1)
   })
 
-  it('encoder should throw if built with sync but called async method', async () => {
+  it('encoder should throw if built with sync but called async method', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
@@ -650,7 +645,8 @@ describe('encode & decode: sync api', () => {
     dec.finish()
   })
 
-  it('encoder builder can be reused', () => {
+  it('encoder builder can be reused', async ({ temp }) => {
+    const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)

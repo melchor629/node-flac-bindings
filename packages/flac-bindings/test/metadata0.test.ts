@@ -8,7 +8,7 @@ const { tags: pathForFile } = fullPathForFile
 describe('metadata0', () => {
   describe('getTags', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getTags(Symbol.species)).toThrow()
+      expect(() => metadata0.getTags(Symbol.species as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -43,18 +43,19 @@ describe('metadata0', () => {
 
       const tags = metadata0.getTags(filePath)
 
-      expect(tags.get('TITLE')).toBe('Metadata Test')
-      expect(tags.get('ARTIST')).toBe('melchor629')
-      expect(tags.get('ALBUM')).toBe('flac-bindings')
-      expect(tags.get('COMMENT')).toBe('Nice comment tho')
-      expect(tags.get('DATE')).toBe('2019')
-      expect(tags.get('TRACKNUMBER')).toBe('1')
+      expect(tags).not.toBeNull()
+      expect(tags!.get('TITLE')).toBe('Metadata Test')
+      expect(tags!.get('ARTIST')).toBe('melchor629')
+      expect(tags!.get('ALBUM')).toBe('flac-bindings')
+      expect(tags!.get('COMMENT')).toBe('Nice comment tho')
+      expect(tags!.get('DATE')).toBe('2019')
+      expect(tags!.get('TRACKNUMBER')).toBe('1')
     })
   })
 
   describe('getTagsAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getTagsAsync(Symbol.species)).toThrow()
+      expect(() => metadata0.getTagsAsync(Symbol.species as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -86,18 +87,19 @@ describe('metadata0', () => {
 
       const tags = await metadata0.getTagsAsync(filePath)
 
-      expect(tags.get('TITLE')).toBe('Metadata Test')
-      expect(tags.get('ARTIST')).toBe('melchor629')
-      expect(tags.get('ALBUM')).toBe('flac-bindings')
-      expect(tags.get('COMMENT')).toBe('Nice comment tho')
-      expect(tags.get('DATE')).toBe('2019')
-      expect(tags.get('TRACKNUMBER')).toBe('1')
+      expect(tags).not.toBeNull()
+      expect(tags!.get('TITLE')).toBe('Metadata Test')
+      expect(tags!.get('ARTIST')).toBe('melchor629')
+      expect(tags!.get('ALBUM')).toBe('flac-bindings')
+      expect(tags!.get('COMMENT')).toBe('Nice comment tho')
+      expect(tags!.get('DATE')).toBe('2019')
+      expect(tags!.get('TRACKNUMBER')).toBe('1')
     })
   })
 
   describe('getPicture', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getPicture(Symbol.iterator)).toThrow()
+      expect(() => metadata0.getPicture(Symbol.iterator as never)).toThrow()
     })
 
     it('should return false if the file does not exist', async () => {
@@ -132,20 +134,21 @@ describe('metadata0', () => {
 
       const picture = metadata0.getPicture(filePath)
 
-      expect(picture.colors).toBe(0)
-      expect(picture.depth).toBe(32)
-      expect(picture.description).toBe('o.O.png')
-      expect(picture.height).toBe(168)
-      expect(picture.mimeType).toBe('image/png')
-      expect(picture.pictureType).toStrictEqual(format.PictureType.FRONT_COVER)
-      expect(picture.width).toBe(150)
-      expect(picture.data).toHaveLength(17094)
+      expect(picture).not.toBeNull()
+      expect(picture!.colors).toBe(0)
+      expect(picture!.depth).toBe(32)
+      expect(picture!.description).toBe('o.O.png')
+      expect(picture!.height).toBe(168)
+      expect(picture!.mimeType).toBe('image/png')
+      expect(picture!.pictureType).toStrictEqual(format.PictureType.FRONT_COVER)
+      expect(picture!.width).toBe(150)
+      expect(picture!.data).toHaveLength(17094)
     })
   })
 
   describe('getPictureAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getPictureAsync(Symbol.iterator)).toThrow()
+      expect(() => metadata0.getPictureAsync(Symbol.iterator as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -176,20 +179,21 @@ describe('metadata0', () => {
 
       const picture = await metadata0.getPictureAsync(filePath)
 
-      expect(picture.colors).toBe(0)
-      expect(picture.depth).toBe(32)
-      expect(picture.description).toBe('o.O.png')
-      expect(picture.height).toBe(168)
-      expect(picture.mimeType).toBe('image/png')
-      expect(picture.pictureType).toStrictEqual(format.PictureType.FRONT_COVER)
-      expect(picture.width).toBe(150)
-      expect(picture.data).toHaveLength(17094)
+      expect(picture).not.toBeNull()
+      expect(picture!.colors).toBe(0)
+      expect(picture!.depth).toBe(32)
+      expect(picture!.description).toBe('o.O.png')
+      expect(picture!.height).toBe(168)
+      expect(picture!.mimeType).toBe('image/png')
+      expect(picture!.pictureType).toStrictEqual(format.PictureType.FRONT_COVER)
+      expect(picture!.width).toBe(150)
+      expect(picture!.data).toHaveLength(17094)
     })
   })
 
   describe('getCuesheet', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getCuesheet(Symbol.asyncIterator)).toThrow()
+      expect(() => metadata0.getCuesheet(Symbol.asyncIterator as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -224,11 +228,11 @@ describe('metadata0', () => {
 
       const cueSheet = metadata0.getCuesheet(filePath)
 
-      const tracks = Array.from(cueSheet)
+      const tracks = Array.from(cueSheet!)
       const indices0 = Array.from(tracks[0])
-      expect(cueSheet.mediaCatalogNumber).toBe('')
-      expect(cueSheet.leadIn).toBe(88200)
-      expect(cueSheet.isCd).toBeTruthy()
+      expect(cueSheet!.mediaCatalogNumber).toBe('')
+      expect(cueSheet!.leadIn).toBe(88200)
+      expect(cueSheet!.isCd).toBeTruthy()
       expect(tracks).toHaveLength(2)
       expect(tracks[0].offset).toBe(0)
       expect(tracks[0].number).toBe(1)
@@ -247,7 +251,7 @@ describe('metadata0', () => {
 
   describe('getCuesheetAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getCuesheetAsync(Symbol.asyncIterator)).toThrow()
+      expect(() => metadata0.getCuesheetAsync(Symbol.asyncIterator as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -278,11 +282,11 @@ describe('metadata0', () => {
 
       const cueSheet = await metadata0.getCuesheetAsync(filePath)
 
-      const tracks = Array.from(cueSheet)
+      const tracks = Array.from(cueSheet!)
       const indices0 = Array.from(tracks[0])
-      expect(cueSheet.mediaCatalogNumber).toBe('')
-      expect(cueSheet.leadIn).toBe(88200)
-      expect(cueSheet.isCd).toBeTruthy()
+      expect(cueSheet!.mediaCatalogNumber).toBe('')
+      expect(cueSheet!.leadIn).toBe(88200)
+      expect(cueSheet!.isCd).toBeTruthy()
       expect(tracks).toHaveLength(2)
       expect(tracks[0].offset).toBe(0)
       expect(tracks[0].number).toBe(1)
@@ -301,7 +305,7 @@ describe('metadata0', () => {
 
   describe('getStreaminfo', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getStreaminfo(Symbol.toPrimitive)).toThrow()
+      expect(() => metadata0.getStreaminfo(Symbol.toPrimitive as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -318,23 +322,24 @@ describe('metadata0', () => {
 
       const streamInfo = metadata0.getStreaminfo(filePath)
 
-      expect(streamInfo.minBlocksize).toBe(4096)
-      expect(streamInfo.maxBlocksize).toBe(4096)
-      expect(streamInfo.minFramesize).toBe(1770)
-      expect(streamInfo.maxFramesize).toBe(2225)
-      expect(streamInfo.bitsPerSample).toBe(16)
-      expect(streamInfo.sampleRate).toBe(44100)
-      expect(streamInfo.channels).toBe(2)
-      expect(streamInfo.totalSamples).toBe(441000)
+      expect(streamInfo).not.toBeNull()
+      expect(streamInfo!.minBlocksize).toBe(4096)
+      expect(streamInfo!.maxBlocksize).toBe(4096)
+      expect(streamInfo!.minFramesize).toBe(1770)
+      expect(streamInfo!.maxFramesize).toBe(2225)
+      expect(streamInfo!.bitsPerSample).toBe(16)
+      expect(streamInfo!.sampleRate).toBe(44100)
+      expect(streamInfo!.channels).toBe(2)
+      expect(streamInfo!.totalSamples).toBe(441000)
       expect(
-        Buffer.from('c5671d66cdca83ac483dcc302ae169af', 'hex').equals(streamInfo.md5sum),
+        Buffer.from('c5671d66cdca83ac483dcc302ae169af', 'hex').equals(streamInfo!.md5sum),
       ).toBeTruthy()
     })
   })
 
   describe('getStreaminfoAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getStreaminfoAsync(Symbol.toPrimitive)).toThrow()
+      expect(() => metadata0.getStreaminfoAsync(Symbol.toPrimitive as never)).toThrow()
     })
 
     it('should return null if the file does not exist', async () => {
@@ -349,16 +354,17 @@ describe('metadata0', () => {
 
       const streamInfo = await metadata0.getStreaminfoAsync(filePath)
 
-      expect(streamInfo.minBlocksize).toBe(4096)
-      expect(streamInfo.maxBlocksize).toBe(4096)
-      expect(streamInfo.minFramesize).toBe(1770)
-      expect(streamInfo.maxFramesize).toBe(2225)
-      expect(streamInfo.bitsPerSample).toBe(16)
-      expect(streamInfo.sampleRate).toBe(44100)
-      expect(streamInfo.channels).toBe(2)
-      expect(streamInfo.totalSamples).toBe(441000)
+      expect(streamInfo).not.toBeNull()
+      expect(streamInfo!.minBlocksize).toBe(4096)
+      expect(streamInfo!.maxBlocksize).toBe(4096)
+      expect(streamInfo!.minFramesize).toBe(1770)
+      expect(streamInfo!.maxFramesize).toBe(2225)
+      expect(streamInfo!.bitsPerSample).toBe(16)
+      expect(streamInfo!.sampleRate).toBe(44100)
+      expect(streamInfo!.channels).toBe(2)
+      expect(streamInfo!.totalSamples).toBe(441000)
       expect(
-        Buffer.from('c5671d66cdca83ac483dcc302ae169af', 'hex').equals(streamInfo.md5sum),
+        Buffer.from('c5671d66cdca83ac483dcc302ae169af', 'hex').equals(streamInfo!.md5sum),
       ).toBeTruthy()
     })
   })

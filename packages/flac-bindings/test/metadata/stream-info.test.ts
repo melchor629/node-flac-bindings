@@ -30,7 +30,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.minBlocksize = null
+      st.minBlocksize = null!
     }).toThrow()
   })
 
@@ -46,7 +46,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.maxBlocksize = null
+      st.maxBlocksize = null!
     }).toThrow()
   })
 
@@ -62,7 +62,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.minFramesize = null
+      st.minFramesize = null!
     }).toThrow()
   })
 
@@ -78,7 +78,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.maxFramesize = null
+      st.maxFramesize = null!
     }).toThrow()
   })
 
@@ -94,7 +94,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.channels = null
+      st.channels = null!
     }).toThrow()
   })
 
@@ -110,7 +110,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.bitsPerSample = null
+      st.bitsPerSample = null!
     }).toThrow()
   })
 
@@ -126,7 +126,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.sampleRate = null
+      st.sampleRate = null!
     }).toThrow()
   })
 
@@ -142,7 +142,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.totalSamples = null
+      st.totalSamples = null!
     }).toThrow()
   })
 
@@ -158,7 +158,7 @@ describe('streamInfoMetadata', () => {
     const st = new StreamInfoMetadata()
 
     expect(() => {
-      st.md5sum = 123456789
+      st.md5sum = 123456789 as never
     }).toThrow()
   })
 
@@ -171,7 +171,7 @@ describe('streamInfoMetadata', () => {
   })
 
   it('is correct from mapping', async () => {
-    const st = await getStreaminfoAsync(pathForFile('no.flac'))
+    const st = (await getStreaminfoAsync(pathForFile('no.flac')))!
 
     expect(st.bitsPerSample).toBe(16)
     expect(st.channels).toBe(2)

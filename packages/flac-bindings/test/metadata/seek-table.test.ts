@@ -21,7 +21,7 @@ describe('seekTableMetadata', () => {
     const si = new SimpleIterator()
     si.init(pathForFile('vc-cs.flac'), true)
     si.next()
-    const points = Array.from(si.getBlock())
+    const points = Array.from(si.getBlock() as metadata.SeekTableMetadata)
 
     expect(points).toHaveLength(2)
     expect(points[0].sampleNumber).toBe(0)
@@ -36,7 +36,8 @@ describe('seekTableMetadata', () => {
     const si = new SimpleIterator()
     si.init(pathForFile('vc-cs.flac'), true)
     si.next()
-    const st = si.getBlock()
+    const st = si.getBlock() as metadata.SeekTableMetadata
+    expect(st).toBeInstanceOf(metadata.SeekTableMetadata)
     const i = st[Symbol.iterator]()
 
     let v = i.next()
@@ -68,7 +69,7 @@ describe('seekTableMetadata', () => {
   it('resizePoints() should throw if size is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.resizePoints(null)).toThrow()
+    expect(() => st.resizePoints(null!)).toThrow()
   })
 
   it('insertPoint() should insert a point if the position is valid', () => {
@@ -91,13 +92,13 @@ describe('seekTableMetadata', () => {
   it('insertPoint() should throw if the position is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.insertPoint(null, new SeekPoint())).toThrow()
+    expect(() => st.insertPoint(null!, new SeekPoint())).toThrow()
   })
 
   it('insertPoint() should throw if the point is not a SeekPoint', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.insertPoint(1, null)).toThrow()
+    expect(() => st.insertPoint(1, null!)).toThrow()
   })
 
   it('setPoint() should replace a point if the position is valid', () => {
@@ -125,13 +126,13 @@ describe('seekTableMetadata', () => {
   it('setPoint() should throw if the position is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.setPoint(null, new SeekPoint())).toThrow()
+    expect(() => st.setPoint(null!, new SeekPoint())).toThrow()
   })
 
   it('setPoint() should throw if the point is not a SeekPoint', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.setPoint(1, null)).toThrow()
+    expect(() => st.setPoint(1, null!)).toThrow()
   })
 
   it('deletePoint() should delete a point if the position is valid', () => {
@@ -155,7 +156,7 @@ describe('seekTableMetadata', () => {
   it('deletePoint() should throw if the position is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.deletePoint(null)).toThrow()
+    expect(() => st.deletePoint(null!)).toThrow()
   })
 
   it('templateAppendPlaceholders() should insert points at the end', () => {
@@ -172,7 +173,7 @@ describe('seekTableMetadata', () => {
   it('templateAppendPlaceholders() should throw if count is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.templateAppendPlaceholders(null)).toThrow()
+    expect(() => st.templateAppendPlaceholders(null!)).toThrow()
   })
 
   it('templateAppendPoint() should append a new point to the end', () => {
@@ -190,7 +191,7 @@ describe('seekTableMetadata', () => {
   it('templateAppendPoint() should throw if sampleNumber is not a number', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.templateAppendPoint(null)).toThrow()
+    expect(() => st.templateAppendPoint(null!)).toThrow()
   })
 
   it('templateAppendPoints() should append some new points to the end', () => {
@@ -210,13 +211,13 @@ describe('seekTableMetadata', () => {
   it('templateAppendPoints() should throw if sampleNumbers is not an array', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.templateAppendPoints(null)).toThrow()
+    expect(() => st.templateAppendPoints(null!)).toThrow()
   })
 
   it('templateAppendPoints() should throw if sampleNumbers contains a non-number value', () => {
     const st = new SeekTableMetadata()
 
-    expect(() => st.templateAppendPoints([1, false, 3])).toThrow()
+    expect(() => st.templateAppendPoints([1, false as never, 3])).toThrow()
   })
 
   it('templateAppendSpacedPoints() should append some new points to the end', () => {
@@ -240,11 +241,11 @@ describe('seekTableMetadata', () => {
   })
 
   it('templateAppendSpacedPoints() should throw if num is not a number', () => {
-    expect(() => new SeekTableMetadata().templateAppendSpacedPoints(null, 0n)).toThrow()
+    expect(() => new SeekTableMetadata().templateAppendSpacedPoints(null!, 0n)).toThrow()
   })
 
   it('templateAppendSpacedPoints() should throw if totalSamples is not a number', () => {
-    expect(() => new SeekTableMetadata().templateAppendSpacedPoints(0, null)).toThrow()
+    expect(() => new SeekTableMetadata().templateAppendSpacedPoints(0, null!)).toThrow()
   })
 
   it('templateAppendSpacedPointsBySamples() should append some new points to the end', () => {
@@ -273,12 +274,12 @@ describe('seekTableMetadata', () => {
 
   it('templateAppendSpacedPointsBySamples() should throw if num is not a number', () => {
     expect(
-      () => new SeekTableMetadata().templateAppendSpacedPointsBySamples(null, 0n),
+      () => new SeekTableMetadata().templateAppendSpacedPointsBySamples(null!, 0n),
     ).toThrow()
   })
 
   it('templateAppendSpacedPointsBySamples() should throw if totalSamples is not a number', () => {
-    expect(() => new SeekTableMetadata().templateAppendSpacedPointsBySamples(0, null)).toThrow()
+    expect(() => new SeekTableMetadata().templateAppendSpacedPointsBySamples(0, null!)).toThrow()
   })
 
   it('templateSort() sorts the points', () => {

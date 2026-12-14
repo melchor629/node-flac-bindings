@@ -27,7 +27,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('.comments should contain all the expected comments', () => {
-    const comments = Array.from(getTags(pathForFile('vc-p.flac')))
+    const comments = Array.from(getTags(pathForFile('vc-p.flac'))!)
 
     expect(comments).toHaveLength(6)
     expect(comments[0]).toBe('TITLE=Metadata Test')
@@ -39,7 +39,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('iterator should iterate over all the expected comments', () => {
-    const si = getTags(pathForFile('vc-p.flac'))[Symbol.iterator]()
+    const si = getTags(pathForFile('vc-p.flac'))![Symbol.iterator]()
     let m
 
     m = si.next()
@@ -71,7 +71,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('get() should get the value of an existing entry', () => {
-    const vc = getTags(pathForFile('vc-p.flac'))
+    const vc = getTags(pathForFile('vc-p.flac'))!
 
     const entryValue = vc.get('COMMENT')
 
@@ -80,7 +80,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('get() should return null for a non existing entry', () => {
-    const vc = getTags(pathForFile('vc-p.flac'))
+    const vc = getTags(pathForFile('vc-p.flac'))!
 
     const entryValue = vc.get('TIME')
 
@@ -88,7 +88,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('get() should throw if the first argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().get(() => {})).toThrow()
+    expect(() => new VorbisCommentMetadata().get(3 as never)).toThrow()
   })
 
   it('resizeComments() should add and remove comment entries', () => {
@@ -103,7 +103,7 @@ describe('vorbisCommentMetadata', () => {
   it('resizeComments() should throw if size is not a number', () => {
     const vc = new VorbisCommentMetadata()
 
-    expect(() => vc.resizeComments(null)).toThrow()
+    expect(() => vc.resizeComments(null!)).toThrow()
   })
 
   it('setComment() should replace the comment entry if the position is valid', () => {
@@ -126,11 +126,11 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('setComment() should throw if the first argument is not a number', () => {
-    expect(() => new VorbisCommentMetadata().setComment(null)).toThrow()
+    expect(() => new VorbisCommentMetadata().setComment(null!, '')).toThrow()
   })
 
   it('setComment() should throw if the second argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().setComment(0, NaN)).toThrow()
+    expect(() => new VorbisCommentMetadata().setComment(0, NaN as never)).toThrow()
   })
 
   it('insertComment() should add a new comment entry if the position is valid', () => {
@@ -150,11 +150,11 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('insertComment() should throw if the first argument is not a number', () => {
-    expect(() => new VorbisCommentMetadata().insertComment(null)).toThrow()
+    expect(() => new VorbisCommentMetadata().insertComment(null!, '')).toThrow()
   })
 
   it('insertComment() should throw if the second argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().insertComment(0, NaN)).toThrow()
+    expect(() => new VorbisCommentMetadata().insertComment(0, NaN as never)).toThrow()
   })
 
   it('appendComment() should add a new comment entry', () => {
@@ -167,7 +167,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('appendComment() should throw if the first argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().appendComment({ 1: '2' })).toThrow()
+    expect(() => new VorbisCommentMetadata().appendComment({ 1: '2' } as never)).toThrow()
   })
 
   it('replaceComment() should replace comments', () => {
@@ -184,7 +184,7 @@ describe('vorbisCommentMetadata', () => {
     const vc = new VorbisCommentMetadata()
     vc.resizeComments(1)
 
-    expect(vc.deleteComment(0, 'TITLE=tests')).toBeTruthy()
+    expect(vc.deleteComment(0)).toBeTruthy()
 
     expect(vc.count).toBe(0)
   })
@@ -192,12 +192,12 @@ describe('vorbisCommentMetadata', () => {
   it('deleteComment() should throw if the position is invalid', () => {
     const vc = new VorbisCommentMetadata()
 
-    expect(() => vc.deleteComment(38, '')).toThrow()
-    expect(() => vc.deleteComment(-9, '')).toThrow()
+    expect(() => vc.deleteComment(38)).toThrow()
+    expect(() => vc.deleteComment(-9)).toThrow()
   })
 
   it('deleteComment() should throw if the first argument is not a number', () => {
-    expect(() => new VorbisCommentMetadata().deleteComment(null)).toThrow()
+    expect(() => new VorbisCommentMetadata().deleteComment(null!)).toThrow()
   })
 
   it('findEntryFrom() should return the position of the entry', () => {
@@ -219,11 +219,11 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('findEntryFrom() should throw if the first argument is not a number', () => {
-    expect(() => new VorbisCommentMetadata().findEntryFrom(null)).toThrow()
+    expect(() => new VorbisCommentMetadata().findEntryFrom(null!, '')).toThrow()
   })
 
   it('findEntryFrom() should throw if the second argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().findEntryFrom(0, undefined)).toThrow()
+    expect(() => new VorbisCommentMetadata().findEntryFrom(0, undefined!)).toThrow()
   })
 
   it('removeEntryMatching() should return 0 if no entries has been removed', () => {
@@ -248,7 +248,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('removeEntryMatching() should throw if the first argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().removeEntryMatching(NaN)).toThrow()
+    expect(() => new VorbisCommentMetadata().removeEntryMatching(NaN as never)).toThrow()
   })
 
   it('removeEntriesMatching() should return 0 if no entries has been removed', () => {
@@ -265,7 +265,7 @@ describe('vorbisCommentMetadata', () => {
     const vc = new VorbisCommentMetadata()
     vc.insertComment(0, 'TITLE=me')
     vc.appendComment('TITLE=mo')
-
+//
     const ret = vc.removeEntriesMatching('TITLE')
 
     expect(ret).toBe(2)
@@ -273,7 +273,7 @@ describe('vorbisCommentMetadata', () => {
   })
 
   it('removeEntriesMatching() should throw if the first argument is not a string', () => {
-    expect(() => new VorbisCommentMetadata().removeEntriesMatching(NaN)).toThrow()
+    expect(() => new VorbisCommentMetadata().removeEntriesMatching(NaN as never)).toThrow()
   })
 
   describe('gc', () => {

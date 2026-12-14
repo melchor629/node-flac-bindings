@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { format, metadata } from '../src/api.js'
 
 describe('format', () => {
-  it('vERSION_STRING is defined', () => {
+  it('VERSION_STRING is defined', () => {
     expect(format.VERSION_STRING).toBeString()
     expect(format.VERSION_STRING).toMatch(/^\d+\.\d+\.\d+$/)
   })
 
-  it('vENDOR_STRING is defined', () => {
+  it('VENDOR_STRING is defined', () => {
     expect(format.VENDOR_STRING).toBeString()
     expect(format.VENDOR_STRING).toMatch(/^reference libFLAC \d+\.\d+\.\d+ \d+$/)
   })
 
-  it('aPI_SUPPORTS_OGG_FLAC is defined', () => {
+  it('API_SUPPORTS_OGG_FLAC is defined', () => {
     expect(format.API_SUPPORTS_OGG_FLAC).toBeBoolean()
   })
 
@@ -22,7 +22,7 @@ describe('format', () => {
   })
 
   it('sampleRateIsValid() should throw if the argument is not number', () => {
-    expect(() => format.sampleRateIsValid('p')).toThrow(/Expected p to be number/)
+    expect(() => format.sampleRateIsValid('p' as never)).toThrow(/Expected p to be number/)
     expect(() => format.sampleRateIsValid(-1)).toThrow(/unsigned/)
   })
 
@@ -31,8 +31,8 @@ describe('format', () => {
   })
 
   it('blocksizeIsSubset() should throw if any of the arguments is not number', () => {
-    expect(() => format.blocksizeIsSubset({}, 44100)).toThrow(/Expected .+? to be number/)
-    expect(() => format.blocksizeIsSubset(4410, [])).toThrow(/Expected {2}to be number/)
+    expect(() => format.blocksizeIsSubset({} as never, 44100)).toThrow(/Expected .+? to be number/)
+    expect(() => format.blocksizeIsSubset(4410, [] as never)).toThrow(/Expected {2}to be number/)
   })
 
   it('sampleRateIsSubset() should work', () => {
@@ -41,7 +41,7 @@ describe('format', () => {
   })
 
   it('sampleRateIsSubset() should throw if the argument is not number', () => {
-    expect(() => format.sampleRateIsSubset(Promise)).toThrow(/Expected .+? to be number/)
+    expect(() => format.sampleRateIsSubset(Promise as never)).toThrow(/Expected .+? to be number/)
   })
 
   it('vorbiscommentEntryIsLegal() should work', () => {
@@ -50,7 +50,7 @@ describe('format', () => {
   })
 
   it('vorbiscommentEntryIsLegal() should throw if the argument is not string', () => {
-    expect(() => format.vorbiscommentEntryIsLegal(new Map())).toThrow(/Expected .+? to be string/)
+    expect(() => format.vorbiscommentEntryIsLegal(new Map() as never)).toThrow(/Expected .+? to be string/)
   })
 
   it('vorbiscommentEntryNameIsLegal() should work', () => {
@@ -59,7 +59,7 @@ describe('format', () => {
   })
 
   it('vorbiscommentEntryNameIsLegal() should throw if the argument is not string', () => {
-    expect(() => format.vorbiscommentEntryNameIsLegal(String)).toThrow(/Expected .+? to be string/)
+    expect(() => format.vorbiscommentEntryNameIsLegal(String as never)).toThrow(/Expected .+? to be string/)
   })
 
   it('vorbiscommentEntryValueIsLegal() should work', () => {
@@ -67,7 +67,7 @@ describe('format', () => {
   })
 
   it('vorbiscommentEntryValueIsLegal() should throw if the argument is not string', () => {
-    expect(() => format.vorbiscommentEntryValueIsLegal(Buffer)).toThrow(/ to be string$/)
+    expect(() => format.vorbiscommentEntryValueIsLegal(Buffer as never)).toThrow(/ to be string$/)
   })
 
   it('seektableIsLegal() should work', () => {
@@ -75,7 +75,7 @@ describe('format', () => {
   })
 
   it('seektableIsLegal() with value not SeekTableMetadata should throw', () => {
-    expect(() => format.seektableIsLegal(new metadata.ApplicationMetadata()))
+    expect(() => format.seektableIsLegal(new metadata.ApplicationMetadata() as never))
       .toThrow(/is not of type SeekTable/)
   })
 
@@ -84,7 +84,7 @@ describe('format', () => {
   })
 
   it('seektableSort() with value not SeekTableMetadata should throw', () => {
-    expect(() => format.seektableSort(new metadata.ApplicationMetadata()))
+    expect(() => format.seektableSort(new metadata.ApplicationMetadata() as never))
       .toThrow(/is not of type SeekTable/)
   })
 
@@ -103,7 +103,7 @@ describe('format', () => {
   })
 
   it('cuesheetIsLegal() with value not CueSheetMetadata should throw', () => {
-    expect(() => format.cuesheetIsLegal(new metadata.ApplicationMetadata()))
+    expect(() => format.cuesheetIsLegal(new metadata.ApplicationMetadata() as never))
       .toThrow(/is not of type CueSheet/)
   })
 
@@ -120,7 +120,7 @@ describe('format', () => {
   })
 
   it('pictureIsLegal() with value not PictureMetadata should throw', () => {
-    expect(() => format.pictureIsLegal(new metadata.ApplicationMetadata()))
+    expect(() => format.pictureIsLegal(new metadata.ApplicationMetadata() as never))
       .toThrow(/is not of type Picture/)
   })
 
@@ -131,7 +131,7 @@ describe('format', () => {
     'ChannelAssignment',
     'FrameNumberType',
     'PictureType',
-  ])('%s', (t) => {
+  ] as const)('%s', (t) => {
     it('should be an object', () => {
       expect(format[t]).toBeObject()
     })

@@ -1,12 +1,8 @@
-import oldfs from 'node:fs'
 import fs from 'node:fs/promises'
-import tempUntracked from 'temp'
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
-  it,
+  it as baseTest,
 } from 'vitest'
 import {
   Chain, Iterator, format, metadata,
@@ -15,19 +11,21 @@ import {
   gc,
   generateFlacCallbacks,
   pathForFile as fullPathForFile,
+  tempFixture,
 } from './helper/index.js'
 
-const temp = tempUntracked.track()
 const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend('temp', tempFixture)
 
 describe('chain & Iterator', () => {
   describe('read', () => {
     it('throws if the first argument is not a Metadata', () => {
-      expect(() => new Chain().read({})).toThrow()
+      expect(() => new Chain().read({} as never)).toThrow()
     })
 
     it('throws if the first argument is not a Metadata (ogg version)', () => {
-      expect(() => new Chain().readOgg(() => 1)).toThrow()
+      expect(() => new Chain().readOgg(1 as never)).toThrow()
     })
 
     it('returns false if the file does not exist', async () => {
@@ -52,11 +50,11 @@ describe('chain & Iterator', () => {
 
   describe('readAsync', () => {
     it('throws if the first argument is not a string', () => {
-      expect(() => new Chain().readAsync({})).toThrow(/Expected .+? to be string/)
+      expect(() => new Chain().readAsync({} as never)).toThrow(/Expected .+? to be string/)
     })
 
     it('throws if the first argument is not a string (ogg version)', () => {
-      expect(() => new Chain().readOggAsync(() => 1)).toThrow(/Expected .+? to be string/)
+      expect(() => new Chain().readOggAsync(1 as never)).toThrow(/Expected .+? to be string/)
     })
 
     it('throws if the file does not exist', async () => {
@@ -81,19 +79,19 @@ describe('chain & Iterator', () => {
 
   describe('readWithCallbacks', () => {
     it('throws if the first argument is not an object', () => {
-      expect(() => new Chain().readWithCallbacks(7)).toThrow(/Expected .+? to be object/)
+      expect(() => new Chain().readWithCallbacks(7 as never)).toThrow(/Expected .+? to be object/)
     })
 
     it('throws if the first argument is not an object (ogg version)', () => {
-      expect(() => new Chain().readOggWithCallbacks(7)).toThrow(/Expected .+? to be object/)
+      expect(() => new Chain().readOggWithCallbacks(7 as never)).toThrow(/Expected .+? to be object/)
     })
 
     it('throws if the lacks callbacks (flac version)', async () => {
-      await expect(() => new Chain().readWithCallbacks({})).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
+      await expect(() => new Chain().readWithCallbacks({} as never)).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
     })
 
     it('throws if the lacks callbacks (ogg version)', async () => {
-      await expect(() => new Chain().readOggWithCallbacks({})).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
+      await expect(() => new Chain().readOggWithCallbacks({} as never)).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
     })
 
     it('returns works if the file can be read', async () => {
@@ -111,7 +109,7 @@ describe('chain & Iterator', () => {
         read: () => 0,
         seek: () => -1,
         tell: () => BigInt(0),
-        close: () => undefined,
+        close: () => 0,
       })).rejects.toThrow(/Chain operation failed: SEEK_ERROR/)
     })
   })
@@ -301,15 +299,15 @@ describe('chain & Iterator', () => {
 
   describe('modify', () => {
     it('setBlock() throws if the first argument is not a Metadata', () => {
-      expect(() => new Iterator().setBlock({})).toThrow()
+      expect(() => new Iterator().setBlock({} as never)).toThrow()
     })
 
     it('insertBlockAfter() throws if the first argument is not a Metadata', () => {
-      expect(() => new Iterator().insertBlockAfter({})).toThrow()
+      expect(() => new Iterator().insertBlockAfter({} as never)).toThrow()
     })
 
     it('insertBlockBefore() throws if the first argument is not a Metadata', () => {
-      expect(() => new Iterator().insertBlockBefore({})).toThrow()
+      expect(() => new Iterator().insertBlockBefore({} as never)).toThrow()
     })
 
     it('replace StreamInfo block should not replace it', () => {
@@ -437,18 +435,8 @@ describe('chain & Iterator', () => {
   })
 
   describe('write', () => {
-    let tmpFile
-    beforeEach(() => {
-      tmpFile = temp.openSync('flac-bindings.metadata2.chain-iterator')
-      oldfs.closeSync(tmpFile.fd)
-      oldfs.copyFileSync(pathForFile('no.flac'), tmpFile.path)
-    })
-
-    afterEach(() => {
-      temp.cleanupSync()
-    })
-
-    it('modify the blocks and write should modify the file correctly (sync)', () => {
+    it('modify the blocks and write should modify the file correctly (sync)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const ch = new Chain()
       ch.read(tmpFile.path)
       const si = ch.createIterator()
@@ -472,7 +460,8 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (async)', async () => {
+    it('modify the blocks and write should modify the file correctly (async)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const ch = new Chain()
       await ch.readAsync(tmpFile.path)
       const si = ch.createIterator()
@@ -496,7 +485,8 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks)', async () => {
+    it('modify the blocks and write should modify the file correctly (callbacks)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const readCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
       await ch.readWithCallbacks(readCallbacks).finally(() => readCallbacks.close())
@@ -523,7 +513,8 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async () => {
+    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const readCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
       await ch.readWithCallbacks(readCallbacks).finally(() => readCallbacks.close())
@@ -537,7 +528,7 @@ describe('chain & Iterator', () => {
       expect(si.insertBlockAfter(new metadata.ApplicationMetadata())).toBeTruthy()
       expect(si.next()).toBeTruthy()
 
-      const tmpFile2 = temp.openSync('flac-bindings.metadata2.chain-iterator')
+      const tmpFile2 = await temp.createFile('metadata2.chain-iterator')
       const writeCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r+')
       const writeCallbacks2 = await generateFlacCallbacks.flacio(tmpFile2.path, 'r+')
       expect(ch.checkIfTempFileIsNeeded(false)).toBeTruthy()
@@ -553,9 +544,9 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (sync + new file)', () => {
-      const tmpFile2 = temp.openSync('flac-bindings.metadata2.chain-iterator-new')
-      oldfs.closeSync(tmpFile2.fd)
+    it('modify the blocks and write should modify the file correctly (sync + new file)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 
       const ch = new Chain()
       ch.read(tmpFile.path)
@@ -582,9 +573,9 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (async + new file)', async () => {
-      const tmpFile2 = temp.openSync('flac-bindings.metadata2.chain-iterator-new')
-      oldfs.closeSync(tmpFile2.fd)
+    it('modify the blocks and write should modify the file correctly (async + new file)', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 
       const ch = new Chain()
       ch.read(tmpFile.path)

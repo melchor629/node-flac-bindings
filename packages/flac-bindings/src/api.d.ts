@@ -934,11 +934,11 @@ export namespace format {
   const SUBSET_MAX_RICE_PARTITION_ORDER: number;
 
   /** @see https://xiph.org/flac/api/group__flac__format.html#ga985a32bf66e3a69a48e8f9ccd7c5e2e9 */
-  function sampleRateIsValid(sampleRate: number): boolean;
+  function sampleRateIsValid(sampleRate: number | bigint): boolean;
   /** @see https://xiph.org/flac/api/group__flac__format.html#ga5370258a7aae32ad18b4c69fbd5e4a36 */
-  function blocksizeIsSubset(blockSize: number, sampleRate: number): boolean;
+  function blocksizeIsSubset(blockSize: number | bigint, sampleRate: number | bigint): boolean;
   /** @see https://xiph.org/flac/api/group__flac__format.html#gae305f200f9f4fca80f8ee3d004cf1164 */
-  function sampleRateIsSubset(sampleRate: number): boolean;
+  function sampleRateIsSubset(sampleRate: number | bigint): boolean;
   /** @see https://xiph.org/flac/api/group__flac__format.html#gae5fb55cd5977ebf178c5b38da831c057 */
   function vorbiscommentEntryNameIsLegal(key: string): boolean;
   /** @see https://xiph.org/flac/api/group__flac__format.html#gad4509984c8a8a0b926a4fb1ba25ec449 */
@@ -1083,7 +1083,7 @@ declare namespace metadata {
      * @returns `null` if the CueSheet is legal, a `string` if it is not legal.
      * @see https://xiph.org/flac/api/group__flac__metadata__object.html#ga1a443d9299ce69694ad59bec4519d7b2
      **/
-    isLegal(checkCDDASubset: boolean): string | null;
+    isLegal(checkCDDASubset?: boolean): string | null;
     /**
      * @throws Error if {@link isCd} is `false`.
      * @see https://xiph.org/flac/api/group__flac__metadata__object.html#gaff2f825950b3e4dda4c8ddbf8e2f7ecd
@@ -1244,15 +1244,15 @@ declare namespace metadata0 {
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga1626af09cd39d4fa37d5b46ebe3790fd */
   function getTags(path: string): metadata.VorbisCommentMetadata | null;
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga1626af09cd39d4fa37d5b46ebe3790fd */
-  function getTagsAsync(path: string): Promise<metadata.StreamInfoMetadata | null>;
+  function getTagsAsync(path: string): Promise<metadata.VorbisCommentMetadata | null>;
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga0f47949dca514506718276205a4fae0b */
   function getCuesheet(path: string): metadata.CueSheetMetadata | null;
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga0f47949dca514506718276205a4fae0b */
   function getCuesheetAsync(path: string): Promise<metadata.CueSheetMetadata | null>;
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga0c9cd22296400c8ce16ee1db011342cb */
-  function getPicture(path: string, type: number, maxWidth?: number, maxHeight?: number, maxDepth?: number, maxColors?: number): metadata.PictureMetadata | null;
+  function getPicture(path: string, type?: number, maxWidth?: number, maxHeight?: number, maxDepth?: number, maxColors?: number): metadata.PictureMetadata | null;
   /** @see https://xiph.org/flac/api/group__flac__metadata__level0.html#ga0c9cd22296400c8ce16ee1db011342cb */
-  function getPictureAsync(path: string, type: number, maxWidth?: number, maxHeight?: number, maxDepth?: number, maxColors?: number): Promise<metadata.PictureMetadata | null>;
+  function getPictureAsync(path: string, type?: number, maxWidth?: number, maxHeight?: number, maxDepth?: number, maxColors?: number): Promise<metadata.PictureMetadata | null>;
 }
 
 
@@ -1528,7 +1528,7 @@ declare namespace fns {
     /** The interleaved PCM buffer */
     buffer: Buffer;
     /** The number of channels that has the interleaved audio */
-    channels: number | bigint;
+    channels?: number | bigint;
     /**
      * The number of samples in the buffers (by default buffer.byteLength / inBps` /
      * `channels`).
@@ -1636,7 +1636,7 @@ export interface Frame {
  */
 export function _testAsync(
   mode: 'reject' | 'exception' | 'resolve',
-  progress: (char: string) => Promise<void> | void,
+  progress: (char: string) => Promise<unknown> | unknown,
 ): Promise<true>;
 
 /**

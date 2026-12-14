@@ -4,13 +4,13 @@ import { fns } from '../src/api.js'
 describe('fns', () => {
   describe('convertSampleFormat', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.convertSampleFormat(null)).toThrow()
+      expect(() => fns.convertSampleFormat(null!)).toThrow()
     })
 
     it('throws if buffer size is smaller', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
-        inBps: 2n,
+        inBps: 2n as never,
         samples: 10n,
       })).toThrow(/Buffer has size/)
     })
@@ -18,7 +18,7 @@ describe('fns', () => {
     it('throws if 0 samples is passed', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
-        samples: 0n,
+        samples: 0n as never,
         inBps: 2,
       })).toThrow(/Invalid value/)
     })
@@ -27,7 +27,7 @@ describe('fns', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
         samples: 2n,
-        inBps: 5n,
+        inBps: 5n as never,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 
@@ -35,8 +35,8 @@ describe('fns', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
         samples: 2n,
-        inBps: 2n,
-        outBps: 5n,
+        inBps: 2n as never,
+        outBps: 5n as never,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 
@@ -45,8 +45,8 @@ describe('fns', () => {
 
       const returnedBuffer = fns.convertSampleFormat({
         buffer,
-        inBps: 2n,
-        outBps: 2n,
+        inBps: 2n as never,
+        outBps: 2n as never,
       })
 
       expect(returnedBuffer).toBe(buffer)
@@ -118,12 +118,13 @@ describe('fns', () => {
 
   describe('zipAudio', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.zipAudio(null)).toThrow()
+      expect(() => fns.zipAudio(null!)).toThrow()
     })
 
     it('throws if any buffer is not a buffer', () => {
       expect(() => fns.zipAudio({
-        buffers: [null],
+        buffers: [null!],
+        samples: 3,
       })).toThrow()
     })
 
@@ -147,7 +148,7 @@ describe('fns', () => {
       expect(() => fns.zipAudio({
         buffers: [Buffer.alloc(4 * 2)],
         samples: 1n,
-        inBps: 5,
+        inBps: 5 as 4,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 
@@ -156,7 +157,7 @@ describe('fns', () => {
         buffers: [Buffer.alloc(4 * 2)],
         samples: 2n,
         inBps: 2,
-        outBps: 5,
+        outBps: 5 as 3,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 
@@ -263,12 +264,12 @@ describe('fns', () => {
 
   describe('unzipAudio', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.unzipAudio(null)).toThrow()
+      expect(() => fns.unzipAudio(null!)).toThrow()
     })
 
     it('throws if any buffer is not a buffer', () => {
       expect(() => fns.unzipAudio({
-        buffer: null,
+        buffer: null!,
       })).toThrow()
     })
 
@@ -293,7 +294,7 @@ describe('fns', () => {
         buffer: Buffer.alloc(4 * 2),
         channels: 1,
         samples: 1n,
-        inBps: 5,
+        inBps: 5 as 4,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 
@@ -303,7 +304,7 @@ describe('fns', () => {
         channels: 1,
         samples: 2n,
         inBps: 2,
-        outBps: 5,
+        outBps: 5 as 3,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
 

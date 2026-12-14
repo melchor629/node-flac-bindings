@@ -60,7 +60,7 @@ describe('cueSheetMetadata', () => {
     const cst = new CueSheetMetadata()
 
     expect(() => {
-      cst.leadIn = 'sad'
+      cst.leadIn = 'sad' as never
     }).toThrow()
   })
 
@@ -68,7 +68,7 @@ describe('cueSheetMetadata', () => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
 
     expect(cs).not.toBeFalsy()
-    const tracks = Array.from(cs)
+    const tracks = Array.from(cs!)
 
     expect(tracks).toHaveLength(2)
     expect(tracks[0].offset).toBe(0)
@@ -126,7 +126,7 @@ describe('cueSheetMetadata', () => {
 
       expect(() => cs.insertBlankTrack(1)).toThrow()
       expect(() => cs.insertBlankTrack(-1)).toThrow()
-      expect(() => cs.insertBlankTrack(null)).toThrow()
+      expect(() => cs.insertBlankTrack(null!)).toThrow()
     })
 
     it('insertTrack() should insert the track', () => {
@@ -156,7 +156,7 @@ describe('cueSheetMetadata', () => {
 
       expect(() => cs.insertTrack(-1, cst)).toThrow()
       expect(() => cs.insertTrack(11, cst)).toThrow()
-      expect(() => cs.insertTrack(null, cst)).toThrow()
+      expect(() => cs.insertTrack(null!, cst)).toThrow()
     })
 
     it(
@@ -164,7 +164,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.insertTrack(0, null)).toThrow()
+        expect(() => cs.insertTrack(0, null!)).toThrow()
       },
     )
 
@@ -189,14 +189,14 @@ describe('cueSheetMetadata', () => {
       expect(cs.insertBlankTrack(0)).toBeTruthy()
       expect(() => cs.setTrack(1, cst)).toThrow()
       expect(() => cs.setTrack(-1, cst)).toThrow()
-      expect(() => cs.setTrack(null, cst)).toThrow()
+      expect(() => cs.setTrack(null!, cst)).toThrow()
     })
 
     it('setTrack() should throw if the track is not CueSheetTrack', () => {
       const cs = new CueSheetMetadata()
 
       expect(cs.insertBlankTrack(0)).toBeTruthy()
-      expect(() => cs.setTrack(0, null)).toThrow()
+      expect(() => cs.setTrack(0, null!)).toThrow()
     })
 
     it('deleteTrack() should remove the track', () => {
@@ -215,7 +215,7 @@ describe('cueSheetMetadata', () => {
       expect(cs.insertBlankTrack(0)).toBeTruthy()
       expect(() => cs.deleteTrack(-1)).toThrow()
       expect(() => cs.deleteTrack(11)).toThrow()
-      expect(() => cs.deleteTrack(null)).toThrow()
+      expect(() => cs.deleteTrack(null!)).toThrow()
     })
 
     it('resizeTracks() should work', () => {
@@ -230,7 +230,7 @@ describe('cueSheetMetadata', () => {
     it('resizeTracks() should throw if size is not a number', () => {
       const cs = new CueSheetMetadata()
 
-      expect(() => cs.resizeTracks('1')).toThrow()
+      expect(() => cs.resizeTracks('1' as never)).toThrow()
     })
   })
 
@@ -259,7 +259,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackResizeIndices({}, 1)).toThrow()
+        expect(() => cs.trackResizeIndices({} as never, 1)).toThrow()
       },
     )
 
@@ -268,7 +268,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackResizeIndices(0, {})).toThrow()
+        expect(() => cs.trackResizeIndices(0, {} as never)).toThrow()
       },
     )
 
@@ -311,7 +311,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(null, 99, null)).toThrow()
+        expect(() => cs.trackInsertIndex(null!, 99, null!)).toThrow()
       },
     )
 
@@ -320,7 +320,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(0, null, null)).toThrow()
+        expect(() => cs.trackInsertIndex(0, null!, null!)).toThrow()
       },
     )
 
@@ -329,7 +329,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(0, 1, null)).toThrow()
+        expect(() => cs.trackInsertIndex(0, 1, null!)).toThrow()
       },
     )
 
@@ -373,7 +373,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertBlankIndex(null)).toThrow()
+        expect(() => cs.trackInsertBlankIndex(null!, 1)).toThrow()
       },
     )
 
@@ -382,7 +382,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertBlankIndex(0, null)).toThrow()
+        expect(() => cs.trackInsertBlankIndex(0, null!)).toThrow()
       },
     )
 
@@ -424,7 +424,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackDeleteIndex(null)).toThrow()
+        expect(() => cs.trackDeleteIndex(null!, null!)).toThrow()
       },
     )
 
@@ -433,7 +433,7 @@ describe('cueSheetMetadata', () => {
       () => {
         const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackDeleteIndex(0, null)).toThrow()
+        expect(() => cs.trackDeleteIndex(0, null!)).toThrow()
       },
     )
   })

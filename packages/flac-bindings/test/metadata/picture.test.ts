@@ -28,7 +28,7 @@ describe('pictureMetadata', () => {
     const p = new PictureMetadata()
 
     expect(() => {
-      p.pictureType = null
+      p.pictureType = null!
     }).toThrow()
   })
 
@@ -44,7 +44,7 @@ describe('pictureMetadata', () => {
     const p = new PictureMetadata()
 
     expect(() => {
-      p.width = null
+      p.width = null!
     }).toThrow()
   })
 
@@ -60,7 +60,7 @@ describe('pictureMetadata', () => {
     const p = new PictureMetadata()
 
     expect(() => {
-      p.height = null
+      p.height = null!
     }).toThrow()
   })
 
@@ -76,7 +76,7 @@ describe('pictureMetadata', () => {
     const p = new PictureMetadata()
 
     expect(() => {
-      p.depth = null
+      p.depth = null!
     }).toThrow()
   })
 
@@ -92,7 +92,7 @@ describe('pictureMetadata', () => {
     const p = new PictureMetadata()
 
     expect(() => {
-      p.colors = null
+      p.colors = null!
     }).toThrow()
   })
 

@@ -1,23 +1,19 @@
-import oldfs from 'node:fs'
 import fs from 'node:fs/promises'
-import tempUntracked from 'temp'
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
-  it,
+  it as baseTest,
 } from 'vitest'
 import { SimpleIterator, format, metadata } from '../src/api.js'
-import { gc, pathForFile as fullPathForFile } from './helper/index.js'
+import { gc, pathForFile as fullPathForFile, tempFixture } from './helper/index.js'
 
-const temp = tempUntracked.track()
+const it = baseTest.extend('temp', tempFixture)
 const { tags: pathForFile } = fullPathForFile
 
 describe('simpleIterator', () => {
   describe('init', () => {
     it('throws if the first argument is not a string', () => {
-      expect(() => new SimpleIterator().init(8)).toThrow()
+      expect(() => new SimpleIterator().init(8 as never)).toThrow()
     })
 
     it('returns false if the file does not exist', async () => {
@@ -43,7 +39,7 @@ describe('simpleIterator', () => {
 
   describe('initAsync', () => {
     it('throws if the first argument is not a string', () => {
-      expect(() => new SimpleIterator().initAsync(8)).toThrow()
+      expect(() => new SimpleIterator().initAsync(8 as never)).toThrow()
     })
 
     it('throws if the file does not exist', async () => {
@@ -308,26 +304,16 @@ describe('simpleIterator', () => {
   })
 
   describe('modify', () => {
-    let tmpFile
-    beforeEach(() => {
-      tmpFile = temp.openSync('flac-bindings.metadata1.simpleiterator')
-      oldfs.closeSync(tmpFile.fd)
-      oldfs.copyFileSync(pathForFile('no.flac'), tmpFile.path)
-    })
-
-    afterEach(() => {
-      temp.cleanupSync()
-    })
-
     it('setBlock() throws if the first argument is not a Metadata', () => {
-      expect(() => new SimpleIterator().setBlock({})).toThrow()
+      expect(() => new SimpleIterator().setBlock({} as never)).toThrow()
     })
 
     it('insertBlockAfter() throws if the first argument is not a Metadata', () => {
-      expect(() => new SimpleIterator().insertBlockAfter({})).toThrow()
+      expect(() => new SimpleIterator().insertBlockAfter({} as never)).toThrow()
     })
 
-    it('replace StreamInfo block should not replace it', () => {
+    it('replace StreamInfo block should not replace it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -335,7 +321,8 @@ describe('simpleIterator', () => {
       expect(si.setBlock(new metadata.ApplicationMetadata())).toBeFalsy()
     })
 
-    it('replace any block should effectively replace it', () => {
+    it('replace any block should effectively replace it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -353,7 +340,8 @@ describe('simpleIterator', () => {
       expect(ot.getApplicationId()).toStrictEqual(Buffer.from('node'))
     })
 
-    it('insert any block should effectively insert it', () => {
+    it('insert any block should effectively insert it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -372,7 +360,8 @@ describe('simpleIterator', () => {
       expect(ot.getApplicationId()).toStrictEqual(Buffer.from('node'))
     })
 
-    it('delete StreamInfo block should not delete it', () => {
+    it('delete StreamInfo block should not delete it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -380,7 +369,8 @@ describe('simpleIterator', () => {
       expect(si.deleteBlock()).toBeFalsy()
     })
 
-    it('delete any other block should effectively delete it', () => {
+    it('delete any other block should effectively delete it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -391,26 +381,16 @@ describe('simpleIterator', () => {
   })
 
   describe('async modify', () => {
-    let tmpFile
-    beforeEach(() => {
-      tmpFile = temp.openSync('flac-bindings.metadata1.simpleiterator')
-      oldfs.closeSync(tmpFile.fd)
-      oldfs.copyFileSync(pathForFile('no.flac'), tmpFile.path)
-    })
-
-    afterEach(() => {
-      temp.cleanupSync()
-    })
-
     it('setBlock() throws if the first argument is not a Metadata', () => {
-      expect(() => new SimpleIterator().setBlockAsync({})).toThrow()
+      expect(() => new SimpleIterator().setBlockAsync({} as never)).toThrow()
     })
 
     it('insertBlockAfter() throws if the first argument is not a Metadata', () => {
-      expect(() => new SimpleIterator().insertBlockAfterAsync({})).toThrow()
+      expect(() => new SimpleIterator().insertBlockAfterAsync({} as never)).toThrow()
     })
 
-    it('replace StreamInfo block should not replace it', async () => {
+    it('replace StreamInfo block should not replace it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       si.initAsync(tmpFile.path)
@@ -418,7 +398,8 @@ describe('simpleIterator', () => {
       await expect(si.setBlockAsync(new metadata.ApplicationMetadata())).resolves.toBeFalsy()
     })
 
-    it('replace any block should effectively replace it', async () => {
+    it('replace any block should effectively replace it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -436,7 +417,8 @@ describe('simpleIterator', () => {
       await expect(ot.getApplicationIdAsync()).resolves.toStrictEqual(Buffer.from('node'))
     })
 
-    it('insert any block should effectively insert it', async () => {
+    it('insert any block should effectively insert it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -455,7 +437,8 @@ describe('simpleIterator', () => {
       await expect(ot.getApplicationIdAsync()).resolves.toStrictEqual(Buffer.from('node'))
     })
 
-    it('delete StreamInfo block should not delete it', async () => {
+    it('delete StreamInfo block should not delete it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -463,7 +446,8 @@ describe('simpleIterator', () => {
       await expect(si.deleteBlockAsync()).resolves.toBeFalsy()
     })
 
-    it('delete any other block should effectively delete it', async () => {
+    it('delete any other block should effectively delete it', async ({ temp }) => {
+      const tmpFile = await temp.createFileFromTags('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)

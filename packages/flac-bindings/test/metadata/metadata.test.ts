@@ -9,6 +9,7 @@ const {
 
 describe('metadata', () => {
   it('create metadata object should throw', () => {
+    // @ts-expect-error abstract class to check if throws
     expect(() => new Metadata(1)).toThrow()
   })
 
@@ -43,11 +44,11 @@ describe('metadata', () => {
   })
 
   it('isEqual() throws if first argument is not provided', () => {
-    expect(() => new ApplicationMetadata().isEqual()).toThrow()
+    expect(() => new ApplicationMetadata().isEqual(null!)).toThrow()
   })
 
   it('isEqual() throws if first argument is not Metadata object', () => {
-    expect(() => new ApplicationMetadata().isEqual({})).toThrow()
+    expect(() => new ApplicationMetadata().isEqual({} as never)).toThrow()
   })
 
   it('clone() should create a different object but equal', () => {

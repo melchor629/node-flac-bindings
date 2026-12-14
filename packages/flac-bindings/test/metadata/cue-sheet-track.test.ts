@@ -52,10 +52,10 @@ describe('cueSheetTrack', () => {
   it('type should will only write 0 or 1 as value', () => {
     const cst = new CueSheetTrack()
 
-    cst.type = 2
+    cst.type = 2 as 0
     expect(cst.type).toBe(0)
 
-    cst.type = 19237
+    cst.type = 19237 as 1
     expect(cst.type).toBe(1)
   })
 
@@ -63,14 +63,14 @@ describe('cueSheetTrack', () => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
 
     expect(cs).not.toBeFalsy()
-    const results = Array.from(Array.from(cs)[0])
+    const results = Array.from(Array.from(cs!)[0])
     expect(results[0]).toStrictEqual(new CueSheetIndex(0, 0))
     expect(results[1]).toStrictEqual(new CueSheetIndex(18816, 1))
   })
 
   it('clone should get a different object but equal in contents', () => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
-    const cst = Array.from(cs)[0]
+    const cst = Array.from(cs!)[0]
 
     const copy = cst.clone()
 

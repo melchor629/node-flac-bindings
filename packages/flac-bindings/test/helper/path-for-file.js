@@ -5,7 +5,7 @@ const dataPath = join(dirname(fileURLToPath(new URL(import.meta.url))), '..', 'd
 
 /**
  * Gets the the absolute path to the requested file or folder
- * @param {string} type Type of test data file
+ * @param {'audio' | 'tags'} type Type of test data file
  * @param  {...string} file path splitted in args
  */
 const pathForFile = (type, ...file) => join(dataPath, type, ...file)

@@ -13,11 +13,11 @@ describe('cueSheetIndex', () => {
   })
 
   it('create a new object with offset not being a number should throw', () => {
-    expect(() => new CueSheetIndex(null, 0)).toThrow()
+    expect(() => new CueSheetIndex(null!, 0)).toThrow()
   })
 
   it('create a new object with number not being a number should throw', () => {
-    expect(() => new CueSheetIndex(1, null)).toThrow()
+    expect(() => new CueSheetIndex(1, null!)).toThrow()
   })
 
   it('use of bigint in offset should work', () => {
@@ -32,7 +32,7 @@ describe('cueSheetIndex', () => {
     const csi = new CueSheetIndex()
 
     expect(() => {
-      csi.offset = null
+      csi.offset = null!
     }).toThrow()
   })
 
@@ -48,7 +48,7 @@ describe('cueSheetIndex', () => {
     const csi = new CueSheetIndex()
 
     expect(() => {
-      csi.number = null
+      csi.number = null!
     }).toThrow()
   })
 
