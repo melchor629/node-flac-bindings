@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { metadata0, metadata } from '../../src/api.js'
-import { gc, pathForFile as fullPathForFile } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.js'
 
 const { CueSheetIndex, CueSheetTrack } = metadata
 const { getCuesheet } = metadata0
-const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('cueSheetTrack', () => {
   it('create a new object should work', () => {
@@ -59,7 +60,7 @@ describe('cueSheetTrack', () => {
     expect(cst.type).toBe(1)
   })
 
-  it('iterator should get all index items', () => {
+  it('iterator should get all index items', ({ pathForFile }) => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
 
     expect(cs).not.toBeFalsy()
@@ -68,7 +69,7 @@ describe('cueSheetTrack', () => {
     expect(results[1]).toStrictEqual(new CueSheetIndex(18816, 1))
   })
 
-  it('clone should get a different object but equal in contents', () => {
+  it('clone should get a different object but equal in contents', ({ pathForFile }) => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
     const cst = Array.from(cs!)[0]
 

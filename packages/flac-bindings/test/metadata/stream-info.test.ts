@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { format, metadata0, metadata } from '../../src/api.js'
-import { gc, pathForFile as fullPathForFile } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.js'
 
 const { StreamInfoMetadata } = metadata
 const { MetadataType } = format
 const { getStreaminfoAsync } = metadata0
-const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('streamInfoMetadata', () => {
   it('create new object should work', () => {
@@ -170,7 +171,7 @@ describe('streamInfoMetadata', () => {
     }).toThrow()
   })
 
-  it('is correct from mapping', async () => {
+  it('is correct from mapping', async ({ pathForFile }) => {
     const st = (await getStreaminfoAsync(pathForFile('no.flac')))!
 
     expect(st.bitsPerSample).toBe(16)

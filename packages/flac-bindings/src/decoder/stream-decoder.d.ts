@@ -10,7 +10,7 @@ import type { BaseDecoder, DecoderOptions, DecoderPosition } from './interfaces.
  * @emits end-link When chained decoding is enabled and a link finishes
  */
 export default class StreamDecoder extends Transform implements BaseDecoder {
-  constructor(props: DecoderOptions)
+  constructor(props?: DecoderOptions)
   readonly processedSamples: number
   getTotalSamples(): number
   getChannels(): number

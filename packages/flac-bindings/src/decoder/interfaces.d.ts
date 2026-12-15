@@ -11,7 +11,7 @@ export interface DecoderOptions {
   * If set to an array, it will only emit `metadata` for the types
   * specified in it.
   **/
-  metadata?: format.MetadataType[] | true
+  metadata?: (format.MetadataType[keyof format.MetadataType])[] | true
   /**
   * If set to `true`, samples will be 32 bit integers. By default, this
   * value is `false`, except when the flac is 24 bit. When `false`, the

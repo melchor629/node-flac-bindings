@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { SimpleIterator, format, metadata } from '../../src/api.js'
-import { gc, pathForFile as fullPathForFile } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.js'
 
 const { SeekPoint, SeekTableMetadata } = metadata
 const { MetadataType } = format
-const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('seekTableMetadata', () => {
   it('create new object should work', () => {
@@ -17,7 +18,7 @@ describe('seekTableMetadata', () => {
     expect(st.type).toStrictEqual(MetadataType.SEEKTABLE)
   })
 
-  it('.points gets all points in the object', () => {
+  it('.points gets all points in the object', ({ pathForFile }) => {
     const si = new SimpleIterator()
     si.init(pathForFile('vc-cs.flac'), true)
     si.next()
@@ -32,7 +33,7 @@ describe('seekTableMetadata', () => {
     expect(points[1].frameSamples).toBe(4096)
   })
 
-  it('iterator should iterate over all points in the object', () => {
+  it('iterator should iterate over all points in the object', ({ pathForFile }) => {
     const si = new SimpleIterator()
     si.init(pathForFile('vc-cs.flac'), true)
     si.next()

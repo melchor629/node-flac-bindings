@@ -12,24 +12,18 @@ import {
   StreamEncoder,
 } from '../../src/index.js'
 import {
-  comparePCM,
   gc,
-  loopPcmAudio,
-  pathForFile as fullPathForFile,
+  loopPcmAudioFixture,
   tempFixture,
+  audioFilesFixture,
 } from '../helper/index.js'
+import { metadata } from '../../src/api.js'
 
-const { audio: pathForFile } = fullPathForFile
-const {
-  okData,
-  totalSamples,
-} = loopPcmAudio
-
-const it = baseTest.extend('temp', tempFixture)
+const it = baseTest.extend(...audioFilesFixture).extend(...tempFixture).extend(...loopPcmAudioFixture)
 
 describe('encode & decode: js streams', () => {
   describe('stream', () => {
-    it('encode/decode using stream (non-ogg)', async ({ temp }) => {
+    it('encode/decode using stream (non-ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false })
       const enc = new StreamEncoder({
@@ -48,12 +42,12 @@ describe('encode & decode: js streams', () => {
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode/decode using stream (ogg)', async ({ temp }) => {
+    it('encode/decode using stream (ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true })
       const enc = new StreamEncoder({
@@ -73,62 +67,63 @@ describe('encode & decode: js streams', () => {
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('decode using stream and file-bit output', async () => {
+    it('decode using stream and file-bit output', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: false })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       input.pipe(dec)
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 24)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using stream and 32-bit output', async () => {
+    it('decode using stream and 32-bit output', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       input.pipe(dec)
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 4 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 32)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 4 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 32)
     })
 
-    it('decode using stream (ogg)', async () => {
+    it('decode using stream (ogg)', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('loop.oga'))
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       input.pipe(dec)
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 24)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using stream (chained ogg)', async () => {
+    it('decode using stream (chained ogg)', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('chained.oga'))
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true, isChainedStream: true })
-      const chunks = []
+      const chunks: Buffer[] = []
       let endLinks = 0
       let metadata = 0
+      const okData = await loopPcmAudio.getRawData()
 
       input.pipe(dec)
       dec.on('data', (chunk) => chunks.push(chunk))
@@ -137,16 +132,16 @@ describe('encode & decode: js streams', () => {
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2 * 3)
-      expect(dec.processedSamples).toStrictEqual(totalSamples * 3)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2 * 3)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples * 3)
       expect(endLinks).toBe(2)
       expect(metadata).toBe(3)
-      comparePCM(okData, raw.subarray(0, okData.byteLength), 24)
-      comparePCM(okData, raw.subarray(okData.byteLength, okData.byteLength * 2), 24)
-      comparePCM(okData, raw.subarray(okData.byteLength * 2), 24)
+      await loopPcmAudio.compare(raw.subarray(0, okData.byteLength), 24)
+      await loopPcmAudio.compare(raw.subarray(okData.byteLength, okData.byteLength * 2), 24)
+      await loopPcmAudio.compare(raw.subarray(okData.byteLength * 2), 24)
     })
 
-    it('encode using stream and file-bit input', async ({ temp }) => {
+    it('encode using stream and file-bit input', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -155,18 +150,18 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 24,
         inputAs32: false,
       })
-      const raw = okData
+      const raw = await loopPcmAudio.getRawData()
 
       enc.pipe(output)
       enc.end(raw)
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using stream and 32-bit input', async ({ temp }) => {
+    it('encode using stream and 32-bit input', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -175,9 +170,9 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 24,
         inputAs32: true,
       })
-      const raw = okData
-      const chunkazo = Buffer.allocUnsafe(totalSamples * 4 * 2)
-      for (let i = 0; i < totalSamples * 2; i += 1) {
+      const raw = await loopPcmAudio.getRawData()
+      const chunkazo = Buffer.allocUnsafe(loopPcmAudio.totalSamples * 4 * 2)
+      for (let i = 0; i < loopPcmAudio.totalSamples * 2; i += 1) {
         chunkazo.writeInt32LE(raw.readIntLE(i * 3, 3), i * 4)
       }
 
@@ -186,11 +181,11 @@ describe('encode & decode: js streams', () => {
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using stream (ogg)', async ({ temp }) => {
+    it('encode using stream (ogg)', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -200,18 +195,18 @@ describe('encode & decode: js streams', () => {
         inputAs32: false,
         isOggStream: true,
       })
-      const raw = okData
+      const raw = await loopPcmAudio.getRawData()
 
       enc.pipe(output)
       enc.end(raw)
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('stream decoder should read properties', async () => {
+    it('stream decoder should read properties', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
 
@@ -221,22 +216,22 @@ describe('encode & decode: js streams', () => {
       expect(dec.getBitsPerSample()).toBe(24)
       expect(dec.getChannels()).toBe(2)
       expect(dec.getChannelAssignment()).toBe(3)
-      expect(dec.getTotalSamples()).toStrictEqual(totalSamples)
+      expect(dec.getTotalSamples()).toStrictEqual(loopPcmAudio.totalSamples)
       expect(dec.getSampleRate()).toBe(44100)
 
       dec.on('data', () => undefined)
       await events.once(dec, 'end')
 
       expect(dec.getProgress()).toStrictEqual({
-        position: totalSamples,
-        totalSamples,
+        position: loopPcmAudio.totalSamples,
+        totalSamples: loopPcmAudio.totalSamples,
         percentage: 1,
-        totalSeconds: totalSamples / 44100,
-        currentSeconds: totalSamples / 44100,
+        totalSeconds: loopPcmAudio.totalSamples / 44100,
+        currentSeconds: loopPcmAudio.totalSamples / 44100,
       })
     })
 
-    it('stream decoder should emit format', async () => {
+    it('stream decoder should emit format', async ({ pathForFile, loopPcmAudio }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
       let format = null
@@ -255,14 +250,14 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 24,
         is32bit: true,
         sampleRate: 44100,
-        totalSamples,
+        totalSamples: loopPcmAudio.totalSamples,
       })
     })
 
-    it('stream decoder should emit metadata when required', async () => {
+    it('stream decoder should emit metadata when required', async ({ pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true, metadata: true })
-      const metadataBlocks = []
+      const metadataBlocks: metadata.AnyMetadata[] = []
 
       dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
       input.pipe(dec)
@@ -273,10 +268,10 @@ describe('encode & decode: js streams', () => {
       expect(metadataBlocks).toHaveLength(4)
     })
 
-    it('stream decoder should emit specific metadata when required', async () => {
+    it('stream decoder should emit specific metadata when required', async ({ pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true, metadata: [0] })
-      const metadataBlocks = []
+      const metadataBlocks: metadata.AnyMetadata[] = []
 
       dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
       input.pipe(dec)
@@ -287,7 +282,7 @@ describe('encode & decode: js streams', () => {
       expect(metadataBlocks).toHaveLength(1)
     })
 
-    it('encode using ogg (stream)', async ({ temp }) => {
+    it('encode using ogg (stream)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false })
       const enc = new StreamEncoder({
@@ -307,9 +302,9 @@ describe('encode & decode: js streams', () => {
       await events.once(output, 'close')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
     it('encoder options should not throw exception', async () => {
@@ -362,7 +357,7 @@ describe('encode & decode: js streams', () => {
   })
 
   describe('file', () => {
-    it('encode/decode using file (non-ogg)', async ({ temp }) => {
+    it('encode/decode using file (non-ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: false })
       const enc = new FileEncoder({
@@ -377,12 +372,12 @@ describe('encode & decode: js streams', () => {
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode/decode using file (ogg)', async ({ temp }) => {
+    it('encode/decode using file (ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.oga'), outputAs32: false, isOggStream: true })
       const enc = new FileEncoder({
@@ -398,12 +393,12 @@ describe('encode & decode: js streams', () => {
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('encode/decode using 32 bit integers', async ({ temp }) => {
+    it('encode/decode using 32 bit integers', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: true })
       const enc = new FileEncoder({
@@ -418,60 +413,61 @@ describe('encode & decode: js streams', () => {
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('decode using file and file-bit output', async () => {
+    it('decode using file and file-bit output', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({ outputAs32: false, file: pathForFile('loop.flac') })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 24)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using file and 32-bit output', async () => {
+    it('decode using file and 32-bit output', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 4 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 32)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 4 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 32)
     })
 
-    it('decode using file (ogg)', async () => {
+    it('decode using file (ogg)', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({ outputAs32: false, file: pathForFile('loop.oga'), isOggStream: true })
-      const chunks = []
+      const chunks: Buffer[] = []
 
       dec.on('data', (chunk) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, raw, 24)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using file (chained ogg)', async () => {
+    it('decode using file (chained ogg)', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({
         outputAs32: false,
         file: pathForFile('chained.oga'),
         isOggStream: true,
         isChainedStream: true,
       })
-      const chunks = []
+      const chunks: Buffer[] = []
       let endLinks = 0
       let metadata = 0
+      const okData = await loopPcmAudio.getRawData()
 
       dec.on('data', (chunk) => chunks.push(chunk))
       dec.on('end-link', () => { endLinks += 1 })
@@ -479,16 +475,16 @@ describe('encode & decode: js streams', () => {
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
-      expect(raw).toHaveLength(totalSamples * 3 * 2 * 3)
-      expect(dec.processedSamples).toStrictEqual(totalSamples * 3)
+      expect(raw).toHaveLength(loopPcmAudio.totalSamples * 3 * 2 * 3)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples * 3)
       expect(endLinks).toBe(2)
       expect(metadata).toBe(3)
-      comparePCM(okData, raw.subarray(0, okData.byteLength), 24)
-      comparePCM(okData, raw.subarray(okData.byteLength, okData.byteLength * 2), 24)
-      comparePCM(okData, raw.subarray(okData.byteLength * 2), 24)
+      await loopPcmAudio.compare(raw.subarray(0, okData.byteLength), 24)
+      await loopPcmAudio.compare(raw.subarray(okData.byteLength, okData.byteLength * 2), 24)
+      await loopPcmAudio.compare(raw.subarray(okData.byteLength * 2), 24)
     })
 
-    it('encode using file and 24-bit input', async ({ temp }) => {
+    it('encode using file and 24-bit input', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -498,17 +494,17 @@ describe('encode & decode: js streams', () => {
         inputAs32: false,
         file,
       })
-      const raw = okData
+      const raw = await loopPcmAudio.getRawData()
 
       enc.end(raw)
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using file and 32-bit input', async ({ temp }) => {
+    it('encode using file and 32-bit input', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -518,21 +514,17 @@ describe('encode & decode: js streams', () => {
         inputAs32: true,
         file,
       })
-      const raw = okData
-      const chunkazo = Buffer.allocUnsafe(totalSamples * 4 * 2)
-      for (let i = 0; i < totalSamples * 2; i += 1) {
-        chunkazo.writeInt32LE(raw.readIntLE(i * 3, 3), i * 4)
-      }
+      const chunkazo = await loopPcmAudio.getInterleavedFlacData()
 
       enc.end(chunkazo)
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using file (ogg)', async ({ temp }) => {
+    it('encode using file (ogg)', async ({ temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -543,17 +535,17 @@ describe('encode & decode: js streams', () => {
         file,
         isOggStream: true,
       })
-      const raw = okData
+      const raw = await loopPcmAudio.getRawData()
 
       enc.end(raw)
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('file decoder should read properties', async () => {
+    it('file decoder should read properties', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
 
       await events.once(dec, 'data')
@@ -561,22 +553,22 @@ describe('encode & decode: js streams', () => {
       expect(dec.getBitsPerSample()).toBe(24)
       expect(dec.getChannels()).toBe(2)
       expect(dec.getChannelAssignment()).toBe(3)
-      expect(dec.getTotalSamples()).toStrictEqual(totalSamples)
+      expect(dec.getTotalSamples()).toStrictEqual(loopPcmAudio.totalSamples)
       expect(dec.getSampleRate()).toBe(44100)
 
       dec.on('data', () => undefined)
       await events.once(dec, 'end')
 
       expect(dec.getProgress()).toStrictEqual({
-        position: totalSamples,
-        totalSamples,
+        position: loopPcmAudio.totalSamples,
+        totalSamples: loopPcmAudio.totalSamples,
         percentage: 1,
-        totalSeconds: totalSamples / 44100,
-        currentSeconds: totalSamples / 44100,
+        totalSeconds: loopPcmAudio.totalSamples / 44100,
+        currentSeconds: loopPcmAudio.totalSamples / 44100,
       })
     })
 
-    it('file decoder should emit format', async () => {
+    it('file decoder should emit format', async ({ pathForFile, loopPcmAudio }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
       let format = null
 
@@ -593,13 +585,13 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 24,
         is32bit: true,
         sampleRate: 44100,
-        totalSamples,
+        totalSamples: loopPcmAudio.totalSamples,
       })
     })
 
-    it('file decoder should emit metadata when required', async () => {
+    it('file decoder should emit metadata when required', async ({ pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: true, metadata: true, file: pathForFile('loop.flac') })
-      const metadataBlocks = []
+      const metadataBlocks: metadata.AnyMetadata[] = []
 
       dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
       dec.on('data', () => undefined)
@@ -609,13 +601,13 @@ describe('encode & decode: js streams', () => {
       expect(metadataBlocks).toHaveLength(4)
     })
 
-    it('file decoder should fail if file does not exist', async () => {
+    it('file decoder should fail if file does not exist', async ({ pathForFile }) => {
       const dec = new FileDecoder({ file: pathForFile('does not exist.flac') })
 
       await expect(() => events.once(dec, 'data')).rejects.toThrow('Decoder initialization failed: ERROR_OPENING_FILE')
     })
 
-    it('file encoder should fail if file cannot write', async () => {
+    it('file encoder should fail if file cannot write', async ({ pathForFile }) => {
       const enc = new FileEncoder({
         file: pathForFile('does/not/exist.flac'),
         channels: 1,
@@ -631,7 +623,7 @@ describe('encode & decode: js streams', () => {
       expect(enc.getState()).toBe(6) // IO_ERROR
     })
 
-    it('encode using ogg (file)', async ({ temp }) => {
+    it('encode using ogg (file)', async ({ pathForFile, temp, loopPcmAudio }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: false })
       const enc = new FileEncoder({
@@ -648,9 +640,9 @@ describe('encode & decode: js streams', () => {
       await events.once(enc, 'finish')
 
       expect((await fs.promises.stat(tmpFile.path)).size).toBeGreaterThan(660 * 1000)
-      expect(dec.processedSamples).toStrictEqual(totalSamples)
-      expect(enc.processedSamples).toStrictEqual(totalSamples)
-      comparePCM(okData, tmpFile.path, 24, true)
+      expect(dec.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      expect(enc.processedSamples).toStrictEqual(loopPcmAudio.totalSamples)
+      await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
     it('encoder with no data does not write anything', async ({ temp }) => {
@@ -668,11 +660,11 @@ describe('encode & decode: js streams', () => {
     })
 
     it('encoder without file throws', () => {
-      expect(() => new FileEncoder({})).toThrow(/No file/)
+      expect(() => new FileEncoder({ file: null! })).toThrow(/No file/)
     })
 
     it('decoder without file throws', () => {
-      expect(() => new FileDecoder({})).toThrow(/No file/)
+      expect(() => new FileDecoder({ file: null! })).toThrow(/No file/)
     })
   })
 

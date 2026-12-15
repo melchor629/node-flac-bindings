@@ -2,11 +2,11 @@ import cp from 'node:child_process'
 
 /**
  * Decodes a flac file using `flac` cli tool
- * @param {string} file Path to a flac file
- * @param {boolean} ogg Set to `true` if the file is ogg/flac
- * @returns {Buffer} The `stdout` buffer
+ * @param file Path to a flac file
+ * @param ogg Set to `true` if the file is ogg/flac
+ * @returns The `stdout` buffer
  */
-const readFlacUsingCli = (file, ogg) => {
+const readFlacUsingCli = (file: string, ogg: boolean) => {
   const result = cp.spawnSync('flac', ['-d', '-c', file, ogg ? '--ogg' : '--no-ogg'], { encoding: 'buffer' })
   if (result.error) {
     throw result.error
@@ -20,23 +20,23 @@ const readFlacUsingCli = (file, ogg) => {
 
 /**
  * From given WAV buffer, extracts the PCM data
- * @param {Buffer} buffer WAV buffer
- * @returns {Buffer} The PCM data of the WAV file
+ * @param buffer WAV buffer
+ * @returns The PCM data of the WAV file
  */
-export const getPCMData = (buffer) => {
+export const getPCMData = (buffer: Buffer) => {
   const pos = buffer.indexOf('data', buffer.indexOf('WAVE')) + 4
   const length = buffer.readUInt32LE(pos)
-  return buffer.slice(pos + 4, length !== 0 ? pos + 4 + length : undefined)
+  return buffer.subarray(pos + 4, length !== 0 ? pos + 4 + length : undefined)
 }
 
 /**
  * Compare raw PCM data between a flac file and expected audio.
- * @param {Buffer} okData Expected data
- * @param {string | Buffer} flacFile Path to the flac file or raw PCM data
- * @param {number} bitsPerSample Bits per sample of the audio
- * @param {boolean} ogg Set to `true` if the file is ogg/flac
+ * @param okData Expected data
+ * @param flacFile Path to the flac file or raw PCM data
+ * @param bitsPerSample Bits per sample of the audio
+ * @param ogg Set to `true` if the file is ogg/flac
  */
-export const comparePCM = (okData, flacFile, bitsPerSample = 16, ogg = false) => {
+export const comparePCM = (okData: Buffer, flacFile: string | Buffer, bitsPerSample = 16, ogg = false) => {
   const convertedData = Buffer.isBuffer(flacFile)
     ? flacFile
     : getPCMData(readFlacUsingCli(flacFile, ogg))

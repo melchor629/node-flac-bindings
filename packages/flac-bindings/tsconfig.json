@@ -13,17 +13,16 @@
     "noEmit": true,
     "allowJs": true,
     "checkJs": true,
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
     "types": [
       "node"
     ],
   },
-  "exclude": [
-    "node_modules",
-    "**/node_modules/*"
-  ],
   "include": [
     "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.test.json"
+    }
   ]
 }

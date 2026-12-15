@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { format, metadata0, metadata } from '../../src/api.js'
-import { gc, pathForFile as fullPathForFile } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.js'
 
 const { VorbisCommentMetadata } = metadata
 const { getTags } = metadata0
 const { MetadataType } = format
-const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('vorbisCommentMetadata', () => {
   it('create new object should work', () => {
@@ -26,7 +27,7 @@ describe('vorbisCommentMetadata', () => {
     expect(vc.vendorString).toBe('mee')
   })
 
-  it('.comments should contain all the expected comments', () => {
+  it('.comments should contain all the expected comments', ({ pathForFile }) => {
     const comments = Array.from(getTags(pathForFile('vc-p.flac'))!)
 
     expect(comments).toHaveLength(6)
@@ -38,7 +39,7 @@ describe('vorbisCommentMetadata', () => {
     expect(comments[5]).toBe('TRACKNUMBER=1')
   })
 
-  it('iterator should iterate over all the expected comments', () => {
+  it('iterator should iterate over all the expected comments', ({ pathForFile }) => {
     const si = getTags(pathForFile('vc-p.flac'))![Symbol.iterator]()
     let m
 
@@ -70,7 +71,7 @@ describe('vorbisCommentMetadata', () => {
     expect(m.done).toBeTruthy()
   })
 
-  it('get() should get the value of an existing entry', () => {
+  it('get() should get the value of an existing entry', ({ pathForFile }) => {
     const vc = getTags(pathForFile('vc-p.flac'))!
 
     const entryValue = vc.get('COMMENT')
@@ -79,7 +80,7 @@ describe('vorbisCommentMetadata', () => {
     expect(entryValue).toBe('Nice comment tho')
   })
 
-  it('get() should return null for a non existing entry', () => {
+  it('get() should return null for a non existing entry', ({ pathForFile }) => {
     const vc = getTags(pathForFile('vc-p.flac'))!
 
     const entryValue = vc.get('TIME')

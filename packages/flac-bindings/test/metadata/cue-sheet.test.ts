@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { format, metadata0, metadata } from '../../src/api.js'
-import { gc, pathForFile as fullPathForFile } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.js'
 
 const { CueSheetIndex, CueSheetMetadata, CueSheetTrack } = metadata
 const { MetadataType } = format
 const { getCuesheet } = metadata0
-const { tags: pathForFile } = fullPathForFile
+
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('cueSheetMetadata', () => {
   it('create new object should work', () => {
@@ -64,7 +65,7 @@ describe('cueSheetMetadata', () => {
     }).toThrow()
   })
 
-  it('iterator should contain the expected tracks', () => {
+  it('iterator should contain the expected tracks', ({ pathForFile }) => {
     const cs = getCuesheet(pathForFile('vc-cs.flac'))
 
     expect(cs).not.toBeFalsy()

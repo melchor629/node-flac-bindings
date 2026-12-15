@@ -291,7 +291,7 @@ declare namespace Decoder {
    */
   type TellCallbackAsync = (offset?: number | bigint) => PerhapsAsync<TellCallbackReturnType>;
 
-  type LengthCallbackReturnType = { offset: number | bigint; returnValue: EnumValues<LengthStatus>; };
+  type LengthCallbackReturnType = { length: number | bigint; returnValue: EnumValues<LengthStatus>; };
   /**
    * Function that will be called when the decoder needs to know the total length of the stream.
    *  > **Note**: the length can be a `bigint` if the number cannot be stored in a `number`.
@@ -572,7 +572,7 @@ export class EncoderBuilder {
     writeCbk: Encoder.WriteCallbackAsync,
     seekCbk?: Encoder.SeekCallbackAsync,
     tellCbk?: Encoder.TellCallbackAsync,
-    metadataCbk?: Encoder.MetadataCallbackAsync
+    metadataCbk?: Encoder.MetadataCallbackAsync | null
   ): Promise<Encoder>;
   /**
    * Builds a {@link Encoder} to write into an ogg stream. The encoder can only use **asynchronous**
@@ -650,11 +650,11 @@ export abstract class Encoder {
   } | null;
 
   finish(): EncoderBuilder | null;
-  process(buffers: Buffer[], samples: Number): boolean;
+  process(buffers: ReadonlyArray<Buffer>, samples: Number): boolean;
   processInterleaved(buffer: Buffer, samples?: Number | null): boolean;
 
   finishAsync(): Promise<EncoderBuilder | null>;
-  processAsync(buffers: Buffer[], samples: Number): Promise<boolean>;
+  processAsync(buffers: ReadonlyArray<Buffer>, samples: Number): Promise<boolean>;
   processInterleavedAsync(buffer: Buffer, samples?: Number | null): Promise<boolean>;
 
   static readonly State: Encoder.State;

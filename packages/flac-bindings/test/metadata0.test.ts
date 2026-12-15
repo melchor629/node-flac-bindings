@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { format, metadata0, metadata } from '../src/api.js'
-import { gc, pathForFile as fullPathForFile } from './helper/index.js'
+import { gc, tagFilesFixture } from './helper/index.js'
 
-const { tags: pathForFile } = fullPathForFile
+const it = baseTest.extend(...tagFilesFixture)
 
 describe('metadata0', () => {
   describe('getTags', () => {
@@ -11,7 +11,7 @@ describe('metadata0', () => {
       expect(() => metadata0.getTags(Symbol.species as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       const tags = metadata0.getTags(filePath)
@@ -20,7 +20,7 @@ describe('metadata0', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return null if the file does not have tags', async () => {
+    it('should return null if the file does not have tags', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       const tags = metadata0.getTags(filePath)
@@ -29,7 +29,7 @@ describe('metadata0', () => {
       await fs.access(filePath)
     })
 
-    it('should return a VorbisComment object if the file contains one of it', () => {
+    it('should return a VorbisComment object if the file contains one of it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const tags = metadata0.getTags(filePath)
@@ -38,7 +38,7 @@ describe('metadata0', () => {
       expect(tags instanceof metadata.VorbisCommentMetadata).toBeTruthy()
     })
 
-    it('vorbisComment should contain the right tags for the file', () => {
+    it('vorbisComment should contain the right tags for the file', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const tags = metadata0.getTags(filePath)
@@ -58,14 +58,14 @@ describe('metadata0', () => {
       expect(() => metadata0.getTagsAsync(Symbol.species as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getTagsAsync(filePath)).resolves.toBeNull()
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return null if the file does not have tags', async () => {
+    it('should return null if the file does not have tags', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       await expect(metadata0.getTagsAsync(filePath)).resolves.toBeNull()
@@ -73,7 +73,7 @@ describe('metadata0', () => {
       await fs.access(filePath)
     })
 
-    it('should return a VorbisComment object if the file contains one of it', async () => {
+    it('should return a VorbisComment object if the file contains one of it', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const tags = await metadata0.getTagsAsync(filePath)
@@ -82,7 +82,7 @@ describe('metadata0', () => {
       expect(tags instanceof metadata.VorbisCommentMetadata).toBeTruthy()
     })
 
-    it('vorbisComment should contain the right tags for the file', async () => {
+    it('vorbisComment should contain the right tags for the file', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const tags = await metadata0.getTagsAsync(filePath)
@@ -102,7 +102,7 @@ describe('metadata0', () => {
       expect(() => metadata0.getPicture(Symbol.iterator as never)).toThrow()
     })
 
-    it('should return false if the file does not exist', async () => {
+    it('should return false if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       const picture = metadata0.getPicture(filePath)
@@ -111,7 +111,7 @@ describe('metadata0', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return false if the file does not have a picture', async () => {
+    it('should return false if the file does not have a picture', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       const picture = metadata0.getPicture(filePath)
@@ -120,7 +120,7 @@ describe('metadata0', () => {
       await fs.access(filePath)
     })
 
-    it('should return a Picture object if the file data one of it', () => {
+    it('should return a Picture object if the file data one of it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const picture = metadata0.getPicture(filePath)
@@ -129,7 +129,7 @@ describe('metadata0', () => {
       expect(picture instanceof metadata.PictureMetadata).toBeTruthy()
     })
 
-    it('picture should contain the right tags for the file', () => {
+    it('picture should contain the right tags for the file', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const picture = metadata0.getPicture(filePath)
@@ -151,21 +151,21 @@ describe('metadata0', () => {
       expect(() => metadata0.getPictureAsync(Symbol.iterator as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getPictureAsync(filePath)).resolves.toBeNull()
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return null if the file does not have a picture', async () => {
+    it('should return null if the file does not have a picture', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       await expect(metadata0.getPictureAsync(filePath)).resolves.toBeNull()
       await fs.access(filePath)
     })
 
-    it('should return a Picture object if the file data one of it', async () => {
+    it('should return a Picture object if the file data one of it', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const picture = await metadata0.getPictureAsync(filePath)
@@ -174,7 +174,7 @@ describe('metadata0', () => {
       expect(picture instanceof metadata.PictureMetadata).toBeTruthy()
     })
 
-    it('picture should contain the right tags for the file', async () => {
+    it('picture should contain the right tags for the file', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
 
       const picture = await metadata0.getPictureAsync(filePath)
@@ -196,7 +196,7 @@ describe('metadata0', () => {
       expect(() => metadata0.getCuesheet(Symbol.asyncIterator as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       const cueSheet = metadata0.getCuesheet(filePath)
@@ -205,7 +205,7 @@ describe('metadata0', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return null if the file does not have a cue sheet', async () => {
+    it('should return null if the file does not have a cue sheet', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       const cueSheet = metadata0.getCuesheet(filePath)
@@ -214,7 +214,7 @@ describe('metadata0', () => {
       await fs.access(filePath)
     })
 
-    it('should return a CueSheet object if the file contains one of it', () => {
+    it('should return a CueSheet object if the file contains one of it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const cueSheet = metadata0.getCuesheet(filePath)
@@ -223,7 +223,7 @@ describe('metadata0', () => {
       expect(cueSheet instanceof metadata.CueSheetMetadata).toBeTruthy()
     })
 
-    it('cueSheet should contain the right tracks for the file', () => {
+    it('cueSheet should contain the right tracks for the file', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const cueSheet = metadata0.getCuesheet(filePath)
@@ -254,21 +254,21 @@ describe('metadata0', () => {
       expect(() => metadata0.getCuesheetAsync(Symbol.asyncIterator as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getCuesheetAsync(filePath)).resolves.toBeNull()
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('should return null if the file does not have a cue sheet', async () => {
+    it('should return null if the file does not have a cue sheet', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
 
       await expect(metadata0.getCuesheetAsync(filePath)).resolves.toBeNull()
       await fs.access(filePath)
     })
 
-    it('should return a CueSheet object if the file contains one of it', async () => {
+    it('should return a CueSheet object if the file contains one of it', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const cueSheet = await metadata0.getCuesheetAsync(filePath)
@@ -277,7 +277,7 @@ describe('metadata0', () => {
       expect(cueSheet instanceof metadata.CueSheetMetadata).toBeTruthy()
     })
 
-    it('cueSheet should contain the right tracks for the file', async () => {
+    it('cueSheet should contain the right tracks for the file', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const cueSheet = await metadata0.getCuesheetAsync(filePath)
@@ -308,7 +308,7 @@ describe('metadata0', () => {
       expect(() => metadata0.getStreaminfo(Symbol.toPrimitive as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       const streamInfo = metadata0.getStreaminfo(filePath)
@@ -317,7 +317,7 @@ describe('metadata0', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('streamInfo should contain the right info for the file', () => {
+    it('streamInfo should contain the right info for the file', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const streamInfo = metadata0.getStreaminfo(filePath)
@@ -342,14 +342,14 @@ describe('metadata0', () => {
       expect(() => metadata0.getStreaminfoAsync(Symbol.toPrimitive as never)).toThrow()
     })
 
-    it('should return null if the file does not exist', async () => {
+    it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getStreaminfoAsync(filePath)).resolves.toBeNull()
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('streamInfo should contain the right info for the file', async () => {
+    it('streamInfo should contain the right info for the file', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
 
       const streamInfo = await metadata0.getStreaminfoAsync(filePath)

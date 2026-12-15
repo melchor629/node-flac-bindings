@@ -2,11 +2,10 @@ import { fns } from '../../src/api.js'
 
 /**
  * Joins into interleaved
- * @param {Buffer[][]} arrayOfArrayOfBuffers Array of array of buffers
- * @param {number} bytesPerSample Number of bytes per sample (default 4)
- * @returns {[Buffer, number]}
+ * @param arrayOfArrayOfBuffers Array of array of buffers
+ * @param bytesPerSample Number of bytes per sample (default 4)
  */
-const joinIntoInterleaved = (arrayOfArrayOfBuffers, bytesPerSample = 4) => {
+const joinIntoInterleaved = (arrayOfArrayOfBuffers: Buffer[][], bytesPerSample = 4) => {
   const joinedBuffers = []
   let totalProcessedSamples = 0
   for (const buffers of arrayOfArrayOfBuffers) {
@@ -19,7 +18,7 @@ const joinIntoInterleaved = (arrayOfArrayOfBuffers, bytesPerSample = 4) => {
   return [
     Buffer.concat(joinedBuffers),
     totalProcessedSamples,
-  ]
+  ] as const
 }
 
 export default joinIntoInterleaved

@@ -9,14 +9,15 @@ import {
 } from '../src/api.js'
 import {
   gc,
-  generateFlacCallbacks,
-  pathForFile as fullPathForFile,
+  flacCallbacksFixture,
+  tagFilesFixture,
   tempFixture,
 } from './helper/index.js'
 
-const { tags: pathForFile } = fullPathForFile
-
-const it = baseTest.extend('temp', tempFixture)
+const it = baseTest
+  .extend(...tagFilesFixture)
+  .extend(...tempFixture)
+  .extend(...flacCallbacksFixture)
 
 describe('chain & Iterator', () => {
   describe('read', () => {
@@ -28,7 +29,7 @@ describe('chain & Iterator', () => {
       expect(() => new Chain().readOgg(1 as never)).toThrow()
     })
 
-    it('returns false if the file does not exist', async () => {
+    it('returns false if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
       const ch = new Chain()
 
@@ -37,7 +38,7 @@ describe('chain & Iterator', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow(/^ENOENT: no such file or directory/)
     })
 
-    it('returns true if the file exists', async () => {
+    it('returns true if the file exists', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
       const ch = new Chain()
 
@@ -57,7 +58,7 @@ describe('chain & Iterator', () => {
       expect(() => new Chain().readOggAsync(1 as never)).toThrow(/Expected .+? to be string/)
     })
 
-    it('throws if the file does not exist', async () => {
+    it('throws if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
       const ch = new Chain()
 
@@ -66,7 +67,7 @@ describe('chain & Iterator', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow(/^ENOENT: no such file or directory/)
     })
 
-    it('returns true if the file exists', async () => {
+    it('returns true if the file exists', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
       const ch = new Chain()
 
@@ -94,12 +95,11 @@ describe('chain & Iterator', () => {
       await expect(() => new Chain().readOggWithCallbacks({} as never)).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
     })
 
-    it('returns works if the file can be read', async () => {
-      const callbacks = await generateFlacCallbacks.flacio(pathForFile('vc-cs.flac'), 'r')
+    it('returns works if the file can be read', async ({ flacCallbacks, pathForFile }) => {
+      const callbacks = await flacCallbacks.flacio(pathForFile('vc-cs.flac'), 'r')
       const chain = new Chain()
       await expect(
-        chain.readWithCallbacks(callbacks)
-          .finally(() => callbacks.close()),
+        chain.readWithCallbacks(callbacks),
       ).resolves.not.toThrow()
     })
 
@@ -115,7 +115,7 @@ describe('chain & Iterator', () => {
   })
 
   describe('iterator', () => {
-    it('createIterator() returns an iterator and iterates over the blocks correctly', () => {
+    it('createIterator() returns an iterator and iterates over the blocks correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -148,7 +148,7 @@ describe('chain & Iterator', () => {
       expect(m.done).toBeTruthy()
     })
 
-    it('new Iterator() creates an iterator from the chain and iterates over the blocks correctly', () => {
+    it('new Iterator() creates an iterator from the chain and iterates over the blocks correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
       const si = new Iterator()
@@ -184,7 +184,7 @@ describe('chain & Iterator', () => {
   })
 
   describe('iterator and get*', () => {
-    it('should iterate forwards and get info about them correctly', () => {
+    it('should iterate forwards and get info about them correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -213,7 +213,7 @@ describe('chain & Iterator', () => {
       expect(si.next()).toBeFalsy()
     })
 
-    it('should iterate backwards and get info about them correctly', () => {
+    it('should iterate backwards and get info about them correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -246,7 +246,7 @@ describe('chain & Iterator', () => {
   })
 
   describe('sortPadding', () => {
-    it('should move padding to the end', () => {
+    it('should move padding to the end', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -265,7 +265,7 @@ describe('chain & Iterator', () => {
   })
 
   describe('mergePadding', () => {
-    it('should merge adjacent padding blocks', () => {
+    it('should merge adjacent padding blocks', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -310,7 +310,7 @@ describe('chain & Iterator', () => {
       expect(() => new Iterator().insertBlockBefore({} as never)).toThrow()
     })
 
-    it('replace StreamInfo block should not replace it', () => {
+    it('replace StreamInfo block should not replace it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -325,7 +325,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('replace any other block block should replace it', () => {
+    it('replace any other block block should replace it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -344,7 +344,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('delete StreamInfo block should not delete it', () => {
+    it('delete StreamInfo block should not delete it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -359,7 +359,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('delete any other block block should replace it', () => {
+    it('delete any other block block should replace it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -378,7 +378,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('insert before a StreamInfo block should not insert it', () => {
+    it('insert before a StreamInfo block should not insert it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -393,7 +393,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('insert before any other block block should insert it', () => {
+    it('insert before any other block block should insert it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -413,7 +413,7 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('insert after any other block block should insert it', () => {
+    it('insert after any other block block should insert it', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
 
@@ -436,7 +436,7 @@ describe('chain & Iterator', () => {
 
   describe('write', () => {
     it('modify the blocks and write should modify the file correctly (sync)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const ch = new Chain()
       ch.read(tmpFile.path)
       const si = ch.createIterator()
@@ -461,7 +461,7 @@ describe('chain & Iterator', () => {
     })
 
     it('modify the blocks and write should modify the file correctly (async)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const ch = new Chain()
       await ch.readAsync(tmpFile.path)
       const si = ch.createIterator()
@@ -485,11 +485,11 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
-      const readCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r')
+    it('modify the blocks and write should modify the file correctly (callbacks)', async ({ flacCallbacks, temp }) => {
+      const tmpFile = await temp.createFileFromFile('no.flac')
+      const readCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
-      await ch.readWithCallbacks(readCallbacks).finally(() => readCallbacks.close())
+      await ch.readWithCallbacks(readCallbacks)
       const si = ch.createIterator()
 
       const vc = new metadata.VorbisCommentMetadata()
@@ -500,7 +500,7 @@ describe('chain & Iterator', () => {
       expect(si.insertBlockAfter(new metadata.ApplicationMetadata())).toBeTruthy()
       expect(si.next()).toBeTruthy()
 
-      const writeCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r+')
+      const writeCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r+')
       expect(ch.checkIfTempFileIsNeeded()).toBeFalsy()
       await ch.writeWithCallbacks(writeCallbacks).finally(() => writeCallbacks.close())
 
@@ -513,11 +513,11 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
-      const readCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r')
+    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async ({ flacCallbacks, temp }) => {
+      const tmpFile = await temp.createFileFromFile('no.flac')
+      const readCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
-      await ch.readWithCallbacks(readCallbacks).finally(() => readCallbacks.close())
+      await ch.readWithCallbacks(readCallbacks)
       const si = ch.createIterator()
 
       const vc = new metadata.VorbisCommentMetadata()
@@ -529,11 +529,10 @@ describe('chain & Iterator', () => {
       expect(si.next()).toBeTruthy()
 
       const tmpFile2 = await temp.createFile('metadata2.chain-iterator')
-      const writeCallbacks = await generateFlacCallbacks.flacio(tmpFile.path, 'r+')
-      const writeCallbacks2 = await generateFlacCallbacks.flacio(tmpFile2.path, 'r+')
+      const writeCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r+')
+      const writeCallbacks2 = await flacCallbacks.flacio(tmpFile2.path, 'r+')
       expect(ch.checkIfTempFileIsNeeded(false)).toBeTruthy()
       await ch.writeWithCallbacksAndTempFile(false, writeCallbacks, writeCallbacks2)
-        .finally(() => writeCallbacks.close().finally(() => writeCallbacks2.close()))
 
       expect(Array.from(ch.createIterator()).map((i) => i.type)).toStrictEqual([
         format.MetadataType.STREAMINFO,
@@ -545,7 +544,7 @@ describe('chain & Iterator', () => {
     })
 
     it('modify the blocks and write should modify the file correctly (sync + new file)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 
       const ch = new Chain()
@@ -574,7 +573,7 @@ describe('chain & Iterator', () => {
     })
 
     it('modify the blocks and write should modify the file correctly (async + new file)', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 
       const ch = new Chain()
@@ -604,7 +603,7 @@ describe('chain & Iterator', () => {
   })
 
   describe('other', () => {
-    it('checkIfTempFileIsNeeded() should work', async () => {
+    it('checkIfTempFileIsNeeded() should work', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const ch = new Chain()
       await ch.readAsync(filePath)

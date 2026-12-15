@@ -16,7 +16,7 @@ export interface FileDecoderOptions extends DecoderOptions {
  * @emits end-link When chained decoding is enabled and a link finishes
  */
 export default class FileDecoder extends Readable implements BaseDecoder {
-  constructor(options: FileDecoderOptions);
+  constructor(options: FileDecoderOptions)
   readonly processedSamples: number
   getTotalSamples(): number
   getChannels(): number

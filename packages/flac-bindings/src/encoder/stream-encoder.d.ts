@@ -7,7 +7,7 @@ import type { BaseEncoder, EncoderOptions } from './interfaces.js'
  * a FLAC stream.
  */
 export default class StreamEncoder extends Transform implements BaseEncoder {
-  constructor(options: EncoderOptions)
+  constructor(options?: EncoderOptions)
   readonly processedSamples: number
   getState(): EnumValues<Encoder.State>
 }

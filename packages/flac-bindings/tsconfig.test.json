@@ -1,0 +1,26 @@
+{
+  "include": [
+    "test/**/*.ts",
+    "test/**/*.js"
+  ],
+  "compilerOptions": {
+    "lib": [
+      "ESNext"
+    ],
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+  }
+}

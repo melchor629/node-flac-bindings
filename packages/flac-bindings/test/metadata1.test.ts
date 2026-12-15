@@ -5,10 +5,9 @@ import {
   it as baseTest,
 } from 'vitest'
 import { SimpleIterator, format, metadata } from '../src/api.js'
-import { gc, pathForFile as fullPathForFile, tempFixture } from './helper/index.js'
+import { gc, tagFilesFixture, tempFixture } from './helper/index.js'
 
-const it = baseTest.extend('temp', tempFixture)
-const { tags: pathForFile } = fullPathForFile
+const it = baseTest.extend(...tagFilesFixture).extend(...tempFixture)
 
 describe('simpleIterator', () => {
   describe('init', () => {
@@ -16,7 +15,7 @@ describe('simpleIterator', () => {
       expect(() => new SimpleIterator().init(8 as never)).toThrow()
     })
 
-    it('returns false if the file does not exist', async () => {
+    it('returns false if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
       const si = new SimpleIterator()
 
@@ -25,7 +24,7 @@ describe('simpleIterator', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('returns true if the file exists', async () => {
+    it('returns true if the file exists', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
       const si = new SimpleIterator()
 
@@ -42,7 +41,7 @@ describe('simpleIterator', () => {
       expect(() => new SimpleIterator().initAsync(8 as never)).toThrow()
     })
 
-    it('throws if the file does not exist', async () => {
+    it('throws if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
       const si = new SimpleIterator()
 
@@ -53,7 +52,7 @@ describe('simpleIterator', () => {
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })
 
-    it('returns true if the file exists', async () => {
+    it('returns true if the file exists', async ({ pathForFile }) => {
       const filePath = pathForFile('no.flac')
       const si = new SimpleIterator()
 
@@ -66,7 +65,7 @@ describe('simpleIterator', () => {
   })
 
   describe('iterator', () => {
-    it('should iterate over all blocks', () => {
+    it('should iterate over all blocks', ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const si = new SimpleIterator()
 
@@ -96,7 +95,7 @@ describe('simpleIterator', () => {
   })
 
   describe('asyncIterator', () => {
-    it('should iterate over all blocks', async () => {
+    it('should iterate over all blocks', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-cs.flac')
       const si = new SimpleIterator()
 
@@ -126,7 +125,7 @@ describe('simpleIterator', () => {
   })
 
   describe('iterate and get*', () => {
-    it('should iterate forwards and get info about them correctly', () => {
+    it('should iterate forwards and get info about them correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const si = new SimpleIterator()
 
@@ -169,7 +168,7 @@ describe('simpleIterator', () => {
       expect(si.next()).toBeFalsy()
     })
 
-    it('should iterate backwards and get info about them correctly', () => {
+    it('should iterate backwards and get info about them correctly', ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const si = new SimpleIterator()
 
@@ -215,7 +214,7 @@ describe('simpleIterator', () => {
   })
 
   describe('async iterate and get*Async', () => {
-    it('should iterate forwards and get info about them correctly', async () => {
+    it('should iterate forwards and get info about them correctly', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const si = new SimpleIterator()
 
@@ -258,7 +257,7 @@ describe('simpleIterator', () => {
       await expect(si.nextAsync()).resolves.toBeFalsy()
     })
 
-    it('should iterate backwards and get info about them correctly', async () => {
+    it('should iterate backwards and get info about them correctly', async ({ pathForFile }) => {
       const filePath = pathForFile('vc-p.flac')
       const si = new SimpleIterator()
 
@@ -313,7 +312,7 @@ describe('simpleIterator', () => {
     })
 
     it('replace StreamInfo block should not replace it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -322,7 +321,7 @@ describe('simpleIterator', () => {
     })
 
     it('replace any block should effectively replace it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -341,7 +340,7 @@ describe('simpleIterator', () => {
     })
 
     it('insert any block should effectively insert it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -361,7 +360,7 @@ describe('simpleIterator', () => {
     })
 
     it('delete StreamInfo block should not delete it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -370,7 +369,7 @@ describe('simpleIterator', () => {
     })
 
     it('delete any other block should effectively delete it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.init(tmpFile.path)
@@ -390,7 +389,7 @@ describe('simpleIterator', () => {
     })
 
     it('replace StreamInfo block should not replace it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       si.initAsync(tmpFile.path)
@@ -399,7 +398,7 @@ describe('simpleIterator', () => {
     })
 
     it('replace any block should effectively replace it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -418,7 +417,7 @@ describe('simpleIterator', () => {
     })
 
     it('insert any block should effectively insert it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -438,7 +437,7 @@ describe('simpleIterator', () => {
     })
 
     it('delete StreamInfo block should not delete it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
@@ -447,7 +446,7 @@ describe('simpleIterator', () => {
     })
 
     it('delete any other block should effectively delete it', async ({ temp }) => {
-      const tmpFile = await temp.createFileFromTags('no.flac')
+      const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
       await si.initAsync(tmpFile.path)
