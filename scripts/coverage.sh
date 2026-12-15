@@ -28,4 +28,6 @@ lcov -c --quiet \
 
 echo Generating html
 cat packages/flac-bindings/coverage/js.info coverage/cpp.info > coverage/combined.info
-genhtml --quiet -o coverage/report coverage/combined.info
+genhtml --quiet \
+  -o coverage/report coverage/combined.info \
+  --ignore-errors inconsistent,inconsistent,corrupt,category

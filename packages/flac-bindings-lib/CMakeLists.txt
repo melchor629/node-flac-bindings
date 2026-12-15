@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.28)
 cmake_policy(SET CMP0091 NEW)
 cmake_policy(SET CMP0042 NEW)
 
-project(flac-bindings)
+project(flac-bindings C CXX)
 
 include(CheckCCompilerFlag)
 include(CheckIPOSupported)
@@ -90,16 +90,9 @@ if(USE_FLAC_SOURCES OR NOT FLAC_FOUND)
     GIT_TAG         v1.3.6
   )
 
-  # polyfill for FetchContent_MakeAvailable
-  FetchContent_GetProperties(Ogg)
-  if(NOT ogg_POPULATED)
-    FetchContent_Populate(Ogg)
-    add_subdirectory(${ogg_SOURCE_DIR} ${ogg_BINARY_DIR})
-  endif()
+  FetchContent_MakeAvailable(Ogg)
   # tell CMake ogg already exists
   set(OGG_FOUND YES)
-  # expected target is different in FLAC, so creating an alias to be able to use it
-  add_library(Ogg::ogg ALIAS ogg)
 
   # fetch flac
   FetchContent_Declare(
@@ -115,11 +108,7 @@ if(USE_FLAC_SOURCES OR NOT FLAC_FOUND)
   option(BUILD_TESTING OFF)
   option(BUILD_DOCS OFF)
   option(INSTALL_MANPAGES OFF)
-  FetchContent_GetProperties(FLAC)
-  if(NOT flac_POPULATED)
-    FetchContent_Populate(FLAC)
-    add_subdirectory(${flac_SOURCE_DIR} ${flac_BINARY_DIR})
-  endif()
+  FetchContent_MakeAvailable(FLAC)
 
   set(FLAC_TARGET FLAC)
 endif()
