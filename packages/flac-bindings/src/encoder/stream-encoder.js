@@ -21,7 +21,6 @@ class StreamEncoder extends Transform {
       this._debug,
     )
 
-    this._format = this._format.bind(this)
     this.on('pipe', (src) => {
       this._baseEncoder.setOptionsToEncoder(src)
       src.once('format', this._format)
@@ -54,7 +53,7 @@ class StreamEncoder extends Transform {
     return Encoder.WriteStatus.OK
   }
 
-  _format(format) {
+  _format = (format) => {
     this._baseEncoder.setOptionsToEncoder(format)
   }
 }

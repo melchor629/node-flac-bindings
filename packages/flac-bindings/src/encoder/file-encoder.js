@@ -17,7 +17,6 @@ class FileEncoder extends Writable {
       this._debug,
     )
 
-    this._format = this._format.bind(this)
     this.on('pipe', (src) => {
       this._baseEncoder.setOptionsToEncoder(src)
       src.once('format', this._format)
@@ -47,7 +46,7 @@ class FileEncoder extends Writable {
     return this._baseEncoder.finishEncoder(callback)
   }
 
-  _format(format) {
+  _format = (format) => {
     this._baseEncoder.setOptionsToEncoder(format)
   }
 }

@@ -3,7 +3,8 @@ import vm from 'node:vm'
 
 const gc = () => {
   v8.setFlagsFromString('--expose_gc')
-  return vm.runInNewContext('gc')()
+  const fn = vm.runInNewContext('gc') as () => void
+  return fn()
 }
 
 export default gc

@@ -20,6 +20,18 @@ export interface DecoderOptions {
   outputAs32?: boolean
 }
 
+/**
+ * The object that is emited on `format`.
+ */
+export interface DecoderFormat {
+  channels: number
+  bitDepth: number
+  bitsPerSample: number
+  is32bit: boolean
+  sampleRate: number
+  totalSamples: number | bigint
+}
+
 export interface DecoderPosition {
   /** Position where the decoding is at, in samples */
   position: number
@@ -49,5 +61,5 @@ export interface BaseDecoder {
   /** Returns the progress of the decoding (if possible) */
   getProgress(): DecoderPosition | undefined
   /** Get the number of processed samples in the process */
-  readonly processedSamples: number;
+  readonly processedSamples: number
 }

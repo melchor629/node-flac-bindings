@@ -126,23 +126,23 @@ describe('chain & Iterator', () => {
 
       let m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.STREAMINFO)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.STREAMINFO)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.APPLICATION)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.APPLICATION)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.PICTURE)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.PICTURE)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.PADDING)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.PADDING)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
 
       m = i.next()
       expect(m.done).toBeTruthy()
@@ -160,23 +160,23 @@ describe('chain & Iterator', () => {
 
       let m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.STREAMINFO)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.STREAMINFO)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.APPLICATION)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.APPLICATION)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.PICTURE)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.PICTURE)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.PADDING)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.PADDING)
 
       m = i.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
 
       m = i.next()
       expect(m.done).toBeTruthy()
@@ -502,7 +502,7 @@ describe('chain & Iterator', () => {
 
       const writeCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r+')
       expect(ch.checkIfTempFileIsNeeded()).toBeFalsy()
-      await ch.writeWithCallbacks(writeCallbacks).finally(() => writeCallbacks.close())
+      await ch.writeWithCallbacks(writeCallbacks)
 
       expect(Array.from(ch.createIterator()).map((i) => i.type)).toStrictEqual([
         format.MetadataType.STREAMINFO,

@@ -11,6 +11,7 @@ import {
   StreamDecoder,
   StreamEncoder,
 } from '../../src/index.js'
+import type { DecoderFormat } from '../../src/decoder/index.js'
 import {
   gc,
   loopPcmAudioFixture,
@@ -23,7 +24,7 @@ const it = baseTest.extend(...audioFilesFixture).extend(...tempFixture).extend(.
 
 describe('encode & decode: js streams', () => {
   describe('stream', () => {
-    it('encode/decode using stream (non-ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode/decode using stream (non-ogg)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false })
       const enc = new StreamEncoder({
@@ -47,7 +48,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode/decode using stream (ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode/decode using stream (ogg)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true })
       const enc = new StreamEncoder({
@@ -72,13 +73,13 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('decode using stream and file-bit output', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using stream and file-bit output', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: false })
       const chunks: Buffer[] = []
 
       input.pipe(dec)
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -87,13 +88,13 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using stream and 32-bit output', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using stream and 32-bit output', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
       const chunks: Buffer[] = []
 
       input.pipe(dec)
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -102,13 +103,13 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 32)
     })
 
-    it('decode using stream (ogg)', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using stream (ogg)', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.oga'))
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true })
       const chunks: Buffer[] = []
 
       input.pipe(dec)
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -117,7 +118,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using stream (chained ogg)', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using stream (chained ogg)', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('chained.oga'))
       const dec = new StreamDecoder({ outputAs32: false, isOggStream: true, isChainedStream: true })
       const chunks: Buffer[] = []
@@ -126,7 +127,7 @@ describe('encode & decode: js streams', () => {
       const okData = await loopPcmAudio.getRawData()
 
       input.pipe(dec)
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       dec.on('end-link', () => { endLinks += 1 })
       dec.on('metadata', () => { metadata += 1 })
       await events.once(dec, 'end')
@@ -141,7 +142,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw.subarray(okData.byteLength * 2), 24)
     })
 
-    it('encode using stream and file-bit input', async ({ temp, loopPcmAudio }) => {
+    it('encode using stream and file-bit input', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -161,7 +162,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using stream and 32-bit input', async ({ temp, loopPcmAudio }) => {
+    it('encode using stream and 32-bit input', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -185,7 +186,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using stream (ogg)', async ({ temp, loopPcmAudio }) => {
+    it('encode using stream (ogg)', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const output = fs.createWriteStream(tmpFile.path)
       const enc = new StreamEncoder({
@@ -206,7 +207,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('stream decoder should read properties', async ({ pathForFile, loopPcmAudio }) => {
+    it('stream decoder should read properties', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
 
@@ -231,12 +232,12 @@ describe('encode & decode: js streams', () => {
       })
     })
 
-    it('stream decoder should emit format', async ({ pathForFile, loopPcmAudio }) => {
+    it('stream decoder should emit format', async ({ loopPcmAudio, pathForFile }) => {
       const input = fs.createReadStream(pathForFile('loop.flac'))
       const dec = new StreamDecoder({ outputAs32: true })
       let format = null
 
-      dec.on('format', (fmt) => {
+      dec.on('format', (fmt: DecoderFormat) => {
         format = fmt
       })
       input.pipe(dec)
@@ -259,7 +260,7 @@ describe('encode & decode: js streams', () => {
       const dec = new StreamDecoder({ outputAs32: true, metadata: true })
       const metadataBlocks: metadata.AnyMetadata[] = []
 
-      dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
+      dec.on('metadata', (metadata: metadata.AnyMetadata) => metadataBlocks.push(metadata))
       input.pipe(dec)
       dec.on('data', () => undefined)
       await events.once(dec, 'end')
@@ -273,7 +274,7 @@ describe('encode & decode: js streams', () => {
       const dec = new StreamDecoder({ outputAs32: true, metadata: [0] })
       const metadataBlocks: metadata.AnyMetadata[] = []
 
-      dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
+      dec.on('metadata', (metadata: metadata.AnyMetadata) => metadataBlocks.push(metadata))
       input.pipe(dec)
       dec.on('data', () => undefined)
       await events.once(dec, 'end')
@@ -282,7 +283,7 @@ describe('encode & decode: js streams', () => {
       expect(metadataBlocks).toHaveLength(1)
     })
 
-    it('encode using ogg (stream)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode using ogg (stream)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new StreamDecoder({ outputAs32: false })
       const enc = new StreamEncoder({
@@ -357,7 +358,7 @@ describe('encode & decode: js streams', () => {
   })
 
   describe('file', () => {
-    it('encode/decode using file (non-ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode/decode using file (non-ogg)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: false })
       const enc = new FileEncoder({
@@ -377,7 +378,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode/decode using file (ogg)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode/decode using file (ogg)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.oga'), outputAs32: false, isOggStream: true })
       const enc = new FileEncoder({
@@ -398,7 +399,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('encode/decode using 32 bit integers', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode/decode using 32 bit integers', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: true })
       const enc = new FileEncoder({
@@ -418,11 +419,11 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('decode using file and file-bit output', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using file and file-bit output', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: false, file: pathForFile('loop.flac') })
       const chunks: Buffer[] = []
 
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -431,11 +432,11 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using file and 32-bit output', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using file and 32-bit output', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
       const chunks: Buffer[] = []
 
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -444,11 +445,11 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 32)
     })
 
-    it('decode using file (ogg)', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using file (ogg)', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: false, file: pathForFile('loop.oga'), isOggStream: true })
       const chunks: Buffer[] = []
 
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -457,7 +458,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw, 24)
     })
 
-    it('decode using file (chained ogg)', async ({ pathForFile, loopPcmAudio }) => {
+    it('decode using file (chained ogg)', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({
         outputAs32: false,
         file: pathForFile('chained.oga'),
@@ -469,7 +470,7 @@ describe('encode & decode: js streams', () => {
       let metadata = 0
       const okData = await loopPcmAudio.getRawData()
 
-      dec.on('data', (chunk) => chunks.push(chunk))
+      dec.on('data', (chunk: Buffer) => chunks.push(chunk))
       dec.on('end-link', () => { endLinks += 1 })
       dec.on('metadata', () => { metadata += 1 })
       await events.once(dec, 'end')
@@ -484,7 +485,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(raw.subarray(okData.byteLength * 2), 24)
     })
 
-    it('encode using file and 24-bit input', async ({ temp, loopPcmAudio }) => {
+    it('encode using file and 24-bit input', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -504,7 +505,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using file and 32-bit input', async ({ temp, loopPcmAudio }) => {
+    it('encode using file and 32-bit input', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -524,7 +525,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24)
     })
 
-    it('encode using file (ogg)', async ({ temp, loopPcmAudio }) => {
+    it('encode using file (ogg)', async ({ loopPcmAudio, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const file = tmpFile.path
       const enc = new FileEncoder({
@@ -545,7 +546,7 @@ describe('encode & decode: js streams', () => {
       await loopPcmAudio.compare(tmpFile.path, 24, true)
     })
 
-    it('file decoder should read properties', async ({ pathForFile, loopPcmAudio }) => {
+    it('file decoder should read properties', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
 
       await events.once(dec, 'data')
@@ -568,11 +569,11 @@ describe('encode & decode: js streams', () => {
       })
     })
 
-    it('file decoder should emit format', async ({ pathForFile, loopPcmAudio }) => {
+    it('file decoder should emit format', async ({ loopPcmAudio, pathForFile }) => {
       const dec = new FileDecoder({ outputAs32: true, file: pathForFile('loop.flac') })
       let format = null
 
-      dec.on('format', (fmt) => {
+      dec.on('format', (fmt: DecoderFormat) => {
         format = fmt
       })
       dec.on('data', () => undefined)
@@ -593,7 +594,7 @@ describe('encode & decode: js streams', () => {
       const dec = new FileDecoder({ outputAs32: true, metadata: true, file: pathForFile('loop.flac') })
       const metadataBlocks: metadata.AnyMetadata[] = []
 
-      dec.on('metadata', (metadata) => metadataBlocks.push(metadata))
+      dec.on('metadata', (metadata: metadata.AnyMetadata) => metadataBlocks.push(metadata))
       dec.on('data', () => undefined)
       await events.once(dec, 'end')
 
@@ -623,7 +624,7 @@ describe('encode & decode: js streams', () => {
       expect(enc.getState()).toBe(6) // IO_ERROR
     })
 
-    it('encode using ogg (file)', async ({ pathForFile, temp, loopPcmAudio }) => {
+    it('encode using ogg (file)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
       const dec = new FileDecoder({ file: pathForFile('loop.flac'), outputAs32: false })
       const enc = new FileEncoder({

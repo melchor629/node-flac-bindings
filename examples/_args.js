@@ -1,5 +1,10 @@
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
+/**
+ * @param {string} script
+ * @returns {Array<string>}
+ */
 export default (script) => (
   process.argv
     .filter((a) => a !== process.argv0)

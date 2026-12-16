@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const libc = detectLibc.familySync()
 const precompiledPackageName = `@melchor629/flac-bindings-lib-${process.platform}${libc ? `-${libc}` : ''}-${process.arch}`
 const libPackageName = '@melchor629/flac-bindings-lib'
-/** @type {import('@melchor629/flac-bindings-lib') | null} */
+/** @type {object | null} */
 let lib = null
 
 try {

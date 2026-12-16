@@ -10,7 +10,7 @@ class BaseEncoder {
    * @param {import('./interfaces').EncoderOptions} options Object of options
    * @param {(enc: EncoderBuilder) => Promise<Encoder>} initEncoder
    * @param {(enc: EncoderBuilder) => Promise<Encoder>} initOggEncoder
-   * @param {import('debug').Debugger} debug
+   * @param {import('obug').Debugger} debug
    */
   constructor(options, initEncoder, initOggEncoder, debug) {
     this._processedSamples = 0
@@ -85,8 +85,8 @@ class BaseEncoder {
 
     this._inputAs32 = options.inputAs32 || options.is32bit || false
 
-    if (options.isOggStream != null) {
-      this._oggStream = !!options.isOggStream
+    if (typeof options.isOggStream === 'boolean') {
+      this._oggStream = options.isOggStream
       if (this._oggStream && !format.API_SUPPORTS_OGG_FLAC) {
         throw new Error('Ogg FLAC is unsupported')
       }

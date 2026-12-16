@@ -7,7 +7,9 @@ import {
 import { SimpleIterator, format, metadata } from '../src/api.js'
 import { gc, tagFilesFixture, tempFixture } from './helper/index.ts'
 
-const it = baseTest.extend(...tagFilesFixture).extend(...tempFixture)
+const it = baseTest
+  .extend(...tagFilesFixture)
+  .extend(...tempFixture)
 
 describe('simpleIterator', () => {
   describe('init', () => {
@@ -74,19 +76,19 @@ describe('simpleIterator', () => {
 
       let m = e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.STREAMINFO)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.STREAMINFO)
 
       m = e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.SEEKTABLE)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.SEEKTABLE)
 
       m = e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
 
       m = e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.CUESHEET)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.CUESHEET)
 
       m = e.next()
       expect(m.done).toBeTruthy()
@@ -104,19 +106,19 @@ describe('simpleIterator', () => {
 
       let m = await e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.STREAMINFO)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.STREAMINFO)
 
       m = await e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.SEEKTABLE)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.SEEKTABLE)
 
       m = await e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.VORBIS_COMMENT)
 
       m = await e.next()
       expect(m.done).toBeFalsy()
-      expect(m.value.type).toStrictEqual(format.MetadataType.CUESHEET)
+      expect(m.value!.type).toStrictEqual(format.MetadataType.CUESHEET)
 
       m = await e.next()
       expect(m.done).toBeTruthy()
@@ -392,7 +394,7 @@ describe('simpleIterator', () => {
       const tmpFile = await temp.createFileFromFile('no.flac')
       const si = new SimpleIterator()
 
-      si.initAsync(tmpFile.path)
+      await si.initAsync(tmpFile.path)
 
       await expect(si.setBlockAsync(new metadata.ApplicationMetadata())).resolves.toBeFalsy()
     })

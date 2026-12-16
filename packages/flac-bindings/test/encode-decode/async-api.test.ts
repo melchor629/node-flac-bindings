@@ -20,7 +20,7 @@ const it = baseTest
   .extend(...flacCallbacksFixture)
 
 describe('encode & decode: async api', () => {
-  it('decode using stream (non-ogg)', async ({ flacCallbacks, pathForFile, loopPcmAudio }) => {
+  it('decode using stream (non-ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithStreamAsync(
@@ -48,7 +48,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(finalBuffer, 32)
   })
 
-  it('decode using stream (ogg)', async ({ flacCallbacks, pathForFile, loopPcmAudio }) => {
+  it('decode using stream (ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.oga'), 'r')
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithOggStreamAsync(
@@ -76,7 +76,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(finalBuffer, 32)
   })
 
-  it('decode with async callbacks using stream (non-ogg)', async ({ flacCallbacks, pathForFile, loopPcmAudio }) => {
+  it('decode with async callbacks using stream (non-ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = await flacCallbacks.async(api.Decoder, pathForFile('loop.flac'), 'r')
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithStreamAsync(
@@ -104,7 +104,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(finalBuffer, 32)
   })
 
-  it('decode with async callbacks using stream (ogg)', async ({ flacCallbacks, pathForFile, loopPcmAudio }) => {
+  it('decode with async callbacks using stream (ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = await flacCallbacks.async(api.Decoder, pathForFile('loop.oga'), 'r')
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithOggStreamAsync(
@@ -132,7 +132,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(finalBuffer, 32)
   })
 
-  it('decode using file (non-ogg)', async ({ pathForFile, loopPcmAudio }) => {
+  it('decode using file (non-ogg)', async ({ loopPcmAudio, pathForFile }) => {
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithFileAsync(
       pathForFile('loop.flac'),
@@ -155,7 +155,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(finalBuffer, 32)
   })
 
-  it('decode using file (ogg)', async ({ pathForFile, loopPcmAudio }) => {
+  it('decode using file (ogg)', async ({ loopPcmAudio, pathForFile }) => {
     const allBuffers: Buffer[][] = []
     const dec = await new api.DecoderBuilder().buildWithOggFileAsync(
       pathForFile('loop.oga'),
@@ -195,7 +195,7 @@ describe('encode & decode: async api', () => {
     await expect(dec.finishAsync()).resolves.not.toBeNull()
   })
 
-  it('decoder should be able to seek to a sample', async ({ flacCallbacks, pathForFile, loopPcmAudio }) => {
+  it('decoder should be able to seek to a sample', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = await flacCallbacks.async(api.Decoder, pathForFile('loop.flac'), 'r')
     const dec = await new api.DecoderBuilder().buildWithStreamAsync(
       callbacks.read,
@@ -352,7 +352,7 @@ describe('encode & decode: async api', () => {
     expect(totalSamples).toBe(0)
   })
 
-  it('encode using stream (non-ogg)', async ({ flacCallbacks, temp, loopPcmAudio }) => {
+  it('encode using stream (non-ogg)', async ({ flacCallbacks, loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const callbacks = flacCallbacks.sync(api.Encoder, tmpFile.path, 'w')
 
@@ -374,7 +374,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(tmpFile.path, 24)
   })
 
-  it('encode using stream (ogg)', async ({ flacCallbacks, temp, loopPcmAudio }) => {
+  it('encode using stream (ogg)', async ({ flacCallbacks, loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const callbacks = flacCallbacks.sync(api.Encoder, tmpFile.path, 'w+')
 
@@ -397,7 +397,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(tmpFile.path, 24, true)
   })
 
-  it('encode with async callbacks using stream (non-ogg)', async ({ flacCallbacks, temp, loopPcmAudio }) => {
+  it('encode with async callbacks using stream (non-ogg)', async ({ flacCallbacks, loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const callbacks = await flacCallbacks.async(api.Encoder, tmpFile.path, 'w')
 
@@ -419,7 +419,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(tmpFile.path, 24)
   })
 
-  it('encode with async callbacks using stream (ogg)', async ({ flacCallbacks, temp, loopPcmAudio }) => {
+  it('encode with async callbacks using stream (ogg)', async ({ flacCallbacks, loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const callbacks = await flacCallbacks.async(api.Encoder, tmpFile.path, 'w+')
 
@@ -442,7 +442,7 @@ describe('encode & decode: async api', () => {
     await loopPcmAudio.compare(tmpFile.path, 24, true)
   })
 
-  it('encode using file (non-ogg)', async ({ temp, loopPcmAudio }) => {
+  it('encode using file (non-ogg)', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const progressCallbackValues: unknown[] = []
     const enc = await new api.EncoderBuilder()
@@ -462,7 +462,7 @@ describe('encode & decode: async api', () => {
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encode using file (ogg)', async ({ temp, loopPcmAudio }) => {
+  it('encode using file (ogg)', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const progressCallbackValues: unknown[] = []
     const enc = await new api.EncoderBuilder()
@@ -482,7 +482,7 @@ describe('encode & decode: async api', () => {
     expect(progressCallbackValues).toHaveLength(30)
   })
 
-  it('encode with multi-threading (ogg)', async ({ temp, loopPcmAudio }) => {
+  it('encode with multi-threading (ogg)', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const cpus = await (import('node:os').then((e) => Math.min(64, e.cpus().length)))
 
@@ -506,7 +506,7 @@ describe('encode & decode: async api', () => {
     expect(progressCallbackValues).toHaveLength(30)
   })
 
-  it('encode using file with non-interleaved data (non-ogg)', async ({ temp, loopPcmAudio }) => {
+  it('encode using file with non-interleaved data (non-ogg)', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const progressCallbackValues: unknown[] = []
     const enc = await new api.EncoderBuilder()
@@ -526,8 +526,8 @@ describe('encode & decode: async api', () => {
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encoder should emit streaminfo metadata block', async ({ flacCallbacks, temp, loopPcmAudio }) => {
-    let metadataBlock = null
+  it('encoder should emit streaminfo metadata block', async ({ flacCallbacks, loopPcmAudio, temp }) => {
+    let metadataBlock: metadata.AnyMetadata | null = null
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const callbacks = flacCallbacks.sync(api.Encoder, tmpFile.path, 'w')
     const enc = await new api.EncoderBuilder()
@@ -549,10 +549,10 @@ describe('encode & decode: async api', () => {
 
     expect(metadataBlock).not.toBeNull()
     expect(metadataBlock!.type).toBe(0)
-    expect(metadataBlock!.totalSamples).toStrictEqual(loopPcmAudio.totalSamples)
+    expect((metadataBlock! as metadata.StreamInfoMetadata).totalSamples).toStrictEqual(loopPcmAudio.totalSamples)
   })
 
-  it('encoder should throw if another async method is running', async ({ temp, loopPcmAudio }) => {
+  it('encoder should throw if another async method is running', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const enc = await new api.EncoderBuilder()
       .setBitsPerSample(24)
@@ -572,7 +572,7 @@ describe('encode & decode: async api', () => {
     await enc.finishAsync()
   })
 
-  it('encoder should throw if built with async but called sync method', async ({ temp, loopPcmAudio }) => {
+  it('encoder should throw if built with async but called sync method', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.async-api')
     const enc = await new api.EncoderBuilder()
       .setBitsPerSample(24)

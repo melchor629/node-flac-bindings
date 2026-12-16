@@ -10,6 +10,7 @@ const {
 describe('metadata', () => {
   it('create metadata object should throw', () => {
     // @ts-expect-error abstract class to check if throws
+    // oxlint-disable-next-line typescript/no-unsafe-return
     expect(() => new Metadata(1)).toThrow()
   })
 

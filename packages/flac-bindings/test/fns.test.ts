@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { fns } from '../src/api.js'
 
+const notObjectErrorMessage = 'Expected first argument to be object'
+
 describe('fns', () => {
   describe('convertSampleFormat', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.convertSampleFormat(null!)).toThrow()
+      expect(() => fns.convertSampleFormat(null!)).toThrow(notObjectErrorMessage)
     })
 
     it('throws if buffer size is smaller', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
-        inBps: 2n as never,
+        inBps: 2n,
         samples: 10n,
       })).toThrow(/Buffer has size/)
     })
@@ -18,7 +20,7 @@ describe('fns', () => {
     it('throws if 0 samples is passed', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
-        samples: 0n as never,
+        samples: 0n,
         inBps: 2,
       })).toThrow(/Invalid value/)
     })
@@ -35,7 +37,7 @@ describe('fns', () => {
       expect(() => fns.convertSampleFormat({
         buffer: Buffer.alloc(16),
         samples: 2n,
-        inBps: 2n as never,
+        inBps: 2n,
         outBps: 5n as never,
       })).toThrow(/Unsupported 5 bits per sample/)
     })
@@ -45,8 +47,8 @@ describe('fns', () => {
 
       const returnedBuffer = fns.convertSampleFormat({
         buffer,
-        inBps: 2n as never,
-        outBps: 2n as never,
+        inBps: 2n,
+        outBps: 2n,
       })
 
       expect(returnedBuffer).toBe(buffer)
@@ -118,14 +120,14 @@ describe('fns', () => {
 
   describe('zipAudio', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.zipAudio(null!)).toThrow()
+      expect(() => fns.zipAudio(null!)).toThrow(notObjectErrorMessage)
     })
 
     it('throws if any buffer is not a buffer', () => {
       expect(() => fns.zipAudio({
         buffers: [null!],
         samples: 3,
-      })).toThrow()
+      })).toThrow('Expected value in buffers to be a Buffer')
     })
 
     it('throws if any buffer is smaller than expected', () => {
@@ -133,7 +135,7 @@ describe('fns', () => {
         buffers: [Buffer.alloc(4 * 2), Buffer.alloc(4 * 2)],
         inBps: 3,
         samples: 3,
-      })).toThrow()
+      })).toThrow('Buffer has size 8 but expected to be at least 9')
     })
 
     it('throws if samples is 0', () => {
@@ -141,7 +143,7 @@ describe('fns', () => {
         buffers: [Buffer.alloc(4 * 2)],
         inBps: 2,
         samples: 0,
-      })).toThrow()
+      })).toThrow('Invalid value for one of the given properties')
     })
 
     it('throws for unsupported input bits per sample', () => {
@@ -264,13 +266,13 @@ describe('fns', () => {
 
   describe('unzipAudio', () => {
     it('throws if input is not object', () => {
-      expect(() => fns.unzipAudio(null!)).toThrow()
+      expect(() => fns.unzipAudio(null!)).toThrow(notObjectErrorMessage)
     })
 
     it('throws if any buffer is not a buffer', () => {
       expect(() => fns.unzipAudio({
         buffer: null!,
-      })).toThrow()
+      })).toThrow('Expected null to be Buffer')
     })
 
     it('throws if buffer is smaller than expected', () => {
@@ -278,7 +280,7 @@ describe('fns', () => {
         buffer: Buffer.alloc(4 * 2),
         inBps: 3,
         samples: 3,
-      })).toThrow()
+      })).toThrow('Buffer has size 8 but expected to be at least 18')
     })
 
     it('throws if samples is 0', () => {
@@ -286,7 +288,7 @@ describe('fns', () => {
         buffer: Buffer.alloc(4 * 2),
         inBps: 2,
         samples: 0,
-      })).toThrow()
+      })).toThrow('Invalid value for one of the given properties')
     })
 
     it('throws for unsupported input bits per sample', () => {

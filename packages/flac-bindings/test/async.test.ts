@@ -10,7 +10,7 @@ describe('async', () => {
     })
 
     it('should reject', async () => {
-      await expect(() => testAsync('reject', (c) => c)).rejects.toThrow()
+      await expect(() => testAsync('reject', (c) => c)).rejects.toThrow('Rejected :(')
     })
 
     it('resolve should send the end result in the callback', async () => {
@@ -18,7 +18,7 @@ describe('async', () => {
     })
 
     it('should reject if an internal exception is thrown', async () => {
-      await expect(() => testAsync('exception', (c) => c)).rejects.toThrow()
+      await expect(() => testAsync('exception', (c) => c)).rejects.toThrow('Thrown :(')
     })
 
     describe.each(['resolve', 'reject', 'exception'] as const)('%s', (endMode) => {
@@ -45,13 +45,13 @@ describe('async', () => {
       it('should reject if the progress callback throws an exception end mode', async () => {
         await expect(() => testAsync(endMode, (c) => {
           throw new Error(c)
-        })).rejects.toThrow()
+        })).rejects.toThrow('0')
       })
 
       it('should reject if the progress callback rejects the promise end mode', async () => {
         await expect(() => testAsync(endMode, (c) => Promise.reject(new Error(c))))
           .rejects
-          .toThrow()
+          .toThrow('0')
       })
     })
   })

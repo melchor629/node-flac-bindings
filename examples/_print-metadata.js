@@ -1,5 +1,9 @@
 import { format } from 'flac-bindings/api'
 
+/**
+ * Pretty prints any metadata object.
+ * @param {import('flac-bindings/api').metadata.AnyMetadata} metadata Object to pretty print.
+ */
 const printMetadata = (metadata) => {
   console.log(`- type: ${format.MetadataTypeString[metadata.type]}`)
   console.log(`  isLast: ${metadata.isLast}`)

@@ -5,10 +5,18 @@ import { gc, tagFilesFixture } from './helper/index.ts'
 
 const it = baseTest.extend(...tagFilesFixture)
 
+const invalidTypeMessage = 'Cannot convert a Symbol value to a string'
+const ensureFileDoesNotExist = async (filePath: string) => (
+  await expect(() => fs.access(filePath))
+    .rejects
+    .toThrow('no such file or directory')
+)
+
 describe('metadata0', () => {
   describe('getTags', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getTags(Symbol.species as never)).toThrow()
+      expect(() => metadata0.getTags(Symbol.species as never))
+        .toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
@@ -17,7 +25,7 @@ describe('metadata0', () => {
       const tags = metadata0.getTags(filePath)
 
       expect(tags).toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return null if the file does not have tags', async ({ pathForFile }) => {
@@ -55,14 +63,15 @@ describe('metadata0', () => {
 
   describe('getTagsAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getTagsAsync(Symbol.species as never)).toThrow()
+      expect(() => metadata0.getTagsAsync(Symbol.species as never))
+        .toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getTagsAsync(filePath)).resolves.toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return null if the file does not have tags', async ({ pathForFile }) => {
@@ -99,7 +108,7 @@ describe('metadata0', () => {
 
   describe('getPicture', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getPicture(Symbol.iterator as never)).toThrow()
+      expect(() => metadata0.getPicture(Symbol.iterator as never)).toThrow(invalidTypeMessage)
     })
 
     it('should return false if the file does not exist', async ({ pathForFile }) => {
@@ -108,7 +117,7 @@ describe('metadata0', () => {
       const picture = metadata0.getPicture(filePath)
 
       expect(picture).toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return false if the file does not have a picture', async ({ pathForFile }) => {
@@ -148,14 +157,14 @@ describe('metadata0', () => {
 
   describe('getPictureAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getPictureAsync(Symbol.iterator as never)).toThrow()
+      expect(() => metadata0.getPictureAsync(Symbol.iterator as never)).toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getPictureAsync(filePath)).resolves.toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return null if the file does not have a picture', async ({ pathForFile }) => {
@@ -193,7 +202,7 @@ describe('metadata0', () => {
 
   describe('getCuesheet', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getCuesheet(Symbol.asyncIterator as never)).toThrow()
+      expect(() => metadata0.getCuesheet(Symbol.asyncIterator as never)).toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
@@ -202,7 +211,7 @@ describe('metadata0', () => {
       const cueSheet = metadata0.getCuesheet(filePath)
 
       expect(cueSheet).toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return null if the file does not have a cue sheet', async ({ pathForFile }) => {
@@ -251,14 +260,15 @@ describe('metadata0', () => {
 
   describe('getCuesheetAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getCuesheetAsync(Symbol.asyncIterator as never)).toThrow()
+      expect(() => metadata0.getCuesheetAsync(Symbol.asyncIterator as never))
+        .toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getCuesheetAsync(filePath)).resolves.toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('should return null if the file does not have a cue sheet', async ({ pathForFile }) => {
@@ -305,7 +315,8 @@ describe('metadata0', () => {
 
   describe('getStreaminfo', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getStreaminfo(Symbol.toPrimitive as never)).toThrow()
+      expect(() => metadata0.getStreaminfo(Symbol.toPrimitive as never))
+        .toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
@@ -314,7 +325,7 @@ describe('metadata0', () => {
       const streamInfo = metadata0.getStreaminfo(filePath)
 
       expect(streamInfo).toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('streamInfo should contain the right info for the file', ({ pathForFile }) => {
@@ -339,14 +350,15 @@ describe('metadata0', () => {
 
   describe('getStreaminfoAsync', () => {
     it('should throw if the argument is not a string', () => {
-      expect(() => metadata0.getStreaminfoAsync(Symbol.toPrimitive as never)).toThrow()
+      expect(() => metadata0.getStreaminfoAsync(Symbol.toPrimitive as never))
+        .toThrow(invalidTypeMessage)
     })
 
     it('should return null if the file does not exist', async ({ pathForFile }) => {
       const filePath = pathForFile('el.flac')
 
       await expect(metadata0.getStreaminfoAsync(filePath)).resolves.toBeNull()
-      await expect(() => fs.access(filePath)).rejects.toThrow()
+      await ensureFileDoesNotExist(filePath)
     })
 
     it('streamInfo should contain the right info for the file', async ({ pathForFile }) => {

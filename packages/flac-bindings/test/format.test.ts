@@ -141,7 +141,7 @@ describe('format', () => {
     })
 
     it(`${t} and ${t}String should contain the same values`, () => {
-      expect(Object.values(format[t]).map((v) => v.toString()))
+      expect(Object.values(format[t]).map((v: number) => v.toString()))
         .toStrictEqual(Object.keys(format[`${t}String`]))
       expect(Object.values(format[`${t}String`])).toStrictEqual(Object.keys(format[t]))
     })

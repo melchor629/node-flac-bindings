@@ -21,10 +21,15 @@ const opts = {
   npx: process.env.NPX || (process.platform === 'win32' ? 'npx.cmd' : 'npx'),
 }
 
-const run = async (command, args = [], pipe = true) => {
+/**
+ *
+ * @param {string} command
+ * @param {readonly string[]} args
+ * @returns {Promise<cp.ChildProcess>}
+ */
+const run = async (command, args = []) => {
   const proc = cp.spawn(command, args, {
-    encoding: 'utf-8',
-    stdio: pipe ? 'inherit' : undefined,
+    stdio: 'inherit',
     shell: process.platform === 'win32',
   })
 
@@ -33,6 +38,10 @@ const run = async (command, args = [], pipe = true) => {
   return proc
 }
 
+/**
+ * @param {string} dirPath
+ * @returns {Promise<string[]>}
+ */
 const readFiles = async (dirPath) => {
   const files = await fs.readdir(path.resolve(dirPath))
   return files.map((p) => path.join(dirPath, p))
@@ -97,8 +106,6 @@ await fs.writeFile(napiPackageJson, JSON.stringify({
   author: packageJson.author,
   license: packageJson.license,
   repository: packageJson.repository,
-  bugs: packageJson.bugs,
-  homepage: packageJson.homepage,
   engines: packageJson.engines,
   libflac: packageJson.libflac,
   libogg: packageJson.libogg,

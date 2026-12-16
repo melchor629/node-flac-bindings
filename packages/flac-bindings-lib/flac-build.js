@@ -10,6 +10,11 @@ const envOpts = {
   ci: typeof process.env.CI === 'string',
 }
 
+/**
+ * @param {string} command
+ * @param {boolean} pipe
+ * @returns {cp.SpawnSyncReturns<string>}
+ */
 const run = (command, pipe = true) => {
   debug(`Running command ${command}`)
   const proc = cp.spawnSync(command, {
@@ -28,7 +33,9 @@ const checkBuildDeps = async () => {
   let hasSomethingWrong = false
   // first check deps
   const [cmakeJs, nodeAddonApi] = await Promise.all([
+    // @ts-ignore
     import('cmake-js').catch(() => null),
+    // @ts-ignore
     import('node-addon-api').catch(() => null),
   ])
   if (!cmakeJs) {

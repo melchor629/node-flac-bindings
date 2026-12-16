@@ -2,6 +2,7 @@
 import * as matchers from 'jest-extended'
 import { afterAll, expect } from 'vitest'
 
+// @ts-ignore types do not match but works
 expect.extend(matchers)
 
 afterAll(async () => {

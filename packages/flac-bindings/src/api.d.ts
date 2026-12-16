@@ -1,4 +1,4 @@
-type Global_Iterator<T> = globalThis.Iterator<T>;
+type Global_Iterator<T> = globalThis.Iterator<T, undefined, T>;
 
 export type EnumValues<T> = T[keyof T];
 export type ReverseEnum<T extends { [k in keyof T]: number }> = { [k in EnumValues<T>]: keyof T };
@@ -650,12 +650,12 @@ export abstract class Encoder {
   } | null;
 
   finish(): EncoderBuilder | null;
-  process(buffers: ReadonlyArray<Buffer>, samples: Number): boolean;
-  processInterleaved(buffer: Buffer, samples?: Number | null): boolean;
+  process(buffers: ReadonlyArray<Buffer>, samples: number): boolean;
+  processInterleaved(buffer: Buffer, samples?: number | null): boolean;
 
   finishAsync(): Promise<EncoderBuilder | null>;
-  processAsync(buffers: ReadonlyArray<Buffer>, samples: Number): Promise<boolean>;
-  processInterleavedAsync(buffer: Buffer, samples?: Number | null): Promise<boolean>;
+  processAsync(buffers: ReadonlyArray<Buffer>, samples: number): Promise<boolean>;
+  processInterleavedAsync(buffer: Buffer, samples?: number | null): Promise<boolean>;
 
   static readonly State: Encoder.State;
   static readonly StateString: ReverseEnum<Encoder.State>;
@@ -987,7 +987,7 @@ declare namespace metadata {
      * @returns A copy of the object.
      * @throws Error if there's no enough memory.
      */
-    clone<MT extends Metadata<T>>(): MT;
+    clone(): this;
 
     /**
      * Clones the metadata object.
@@ -1002,7 +1002,7 @@ declare namespace metadata {
      * @returns `true` if they are equal, `false` otherwise.
      * @see https://xiph.org/flac/api/group__flac__metadata__object.html#ga6853bcafe731b1db37105d49f3085349
      */
-    isEqual<MT extends Metadata<T>>(other: MT): boolean;
+    isEqual(other: AnyMetadata): boolean;
 
     /**
      * Compares this object with another to see if they are equal.
@@ -1317,7 +1317,7 @@ export class SimpleIterator implements Iterable<metadata.AnyMetadata>, AsyncIter
   /**
    * Returns an async iterator that iterates over the metadata blocks.
    */
-  [Symbol.asyncIterator]: () => AsyncIterator<metadata.AnyMetadata>;
+  [Symbol.asyncIterator]: () => AsyncIterator<metadata.AnyMetadata, undefined, metadata.AnyMetadata>;
 
   static Status: SimpleIterator.Status;
   static StatusString: ReverseEnum<SimpleIterator.Status>;
@@ -1484,7 +1484,7 @@ declare namespace Chain {
      * Tell operation callback.
      * @returns The current position in bytes of the stream or -1 in case of error.
      */
-    tell?: () => PerhapsAsync<number | bigint | -1>;
+    tell?: () => PerhapsAsync<number | bigint>;
 
     /**
      * EOF check callback.
@@ -1558,9 +1558,9 @@ declare namespace fns {
      */
     samples?: number | bigint;
     /** The input bytes per sample (by default 4) */
-    inBps?: 1 | 2 | 3 | 4;
+    inBps?: 1 | 2 | 3 | 4 | 1n | 2n | 3n | 4n;
     /** The output bytes per sample (by default 4) */
-    outBps?: 1 | 2 | 3 | 4;
+    outBps?: 1 | 2 | 3 | 4 | 1n | 2n | 3n | 4n;
   }
 
   /**
@@ -1583,7 +1583,7 @@ export interface Header {
   sampleNumber?: number;
 }
 
-/** @see https://xiph.org/flac/api/structFLAC____FrameFooter.html */
+/** @see https://xiph.org/flac/api/structFLAC____FrameFooter.html */
 export interface Footer {
   crc: number;
 }
@@ -1636,7 +1636,7 @@ export interface Frame {
  */
 export function _testAsync(
   mode: 'reject' | 'exception' | 'resolve',
-  progress: (char: string) => Promise<unknown> | unknown,
+  progress: (char: string) => unknown,
 ): Promise<true>;
 
 /**

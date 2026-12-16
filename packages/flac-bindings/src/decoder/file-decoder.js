@@ -107,8 +107,10 @@ class FileDecoder extends Readable {
     if (!this._readLoopPromise) {
       this._readLoopPromise = this._readLoop().then(() => {
         if (this.readableLength === 0 && !this.destroyed) {
-          this._read()
+          return this._read()
         }
+
+        return undefined
       })
     }
   }
