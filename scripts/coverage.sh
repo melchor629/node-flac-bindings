@@ -2,10 +2,7 @@
 
 set -e
 
-if [[ -d coverage ]]; then
-  rm -rf coverage
-fi
-mkdir coverage
+mkdir -p coverage
 
 if [[ ! -z "$1" ]] && [[ "$1" = "rebuild" ]]; then
   echo Compiling native code
@@ -17,10 +14,10 @@ if [[ ! -z "$1" ]] && [[ "$1" = "rebuild" ]]; then
 fi
 
 echo Running tests
-npm test -w packages/flac-bindings -- --coverage || true
+npm test -w packages/flac-bindings -- --coverage --isolate --max-workers 1 || true
 
 echo Extracting coverage report from C++
-lcov -c --quiet \
+lcov --capture --all --quiet --demangle-cpp \
   --directory packages/flac-bindings-lib/build/CMakeFiles/flac-bindings.dir/src \
   --base-directory packages/flac-bindings-lib/src \
   -o coverage/cpp.info \
@@ -30,4 +27,4 @@ echo Generating html
 cat packages/flac-bindings/coverage/js.info coverage/cpp.info > coverage/combined.info
 genhtml --quiet \
   -o coverage/report coverage/combined.info \
-  --ignore-errors inconsistent,inconsistent,corrupt,category
+  --ignore-errors inconsistent,category

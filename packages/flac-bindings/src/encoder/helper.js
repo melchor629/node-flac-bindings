@@ -172,11 +172,6 @@ class BaseEncoder {
    */
   async processChunks(chunks, callback) {
     try {
-      if (chunks.length === 0) {
-        callback(null)
-        return
-      }
-
       if (!this._enc) {
         try {
           if (this._oggStream) {
@@ -227,10 +222,10 @@ class BaseEncoder {
       }
 
       if (this._storedChunks.length > 0) {
-        const chunk = Buffer.concat(this._storedChunks)
+        const chunks = this._storedChunks
         this._storedChunks = []
         this._debug('Processing final samples')
-        await this.processChunk(chunk, (err) => {
+        await this.processChunks(chunks, (err) => {
           if (err) {
             throw err
           }

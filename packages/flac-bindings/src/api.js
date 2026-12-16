@@ -11,6 +11,7 @@ const libPackageName = '@melchor629/flac-bindings-lib'
 /** @type {object | null} */
 let lib = null
 
+/* v8 ignore start */
 try {
   log(`Trying to load library package ${libPackageName}`)
   lib = require(libPackageName)
@@ -27,6 +28,7 @@ try {
 if (lib == null) {
   throw new Error(`Could not find any pre-compiled package. Please install '${libPackageName}' with all required elements to compile the code.`)
 }
+/* v8 ignore end */
 
 export const {
   _coverageFlush,
