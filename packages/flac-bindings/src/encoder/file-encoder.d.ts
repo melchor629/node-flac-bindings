@@ -1,5 +1,5 @@
 import { Writable } from 'node:stream'
-import type { Encoder, EnumValues } from '../api.js'
+import type { EncoderState, EnumValues } from '../api.js'
 import type { BaseEncoder, EncoderOptions } from './interfaces.js'
 
 /** Options to be set to the encoder before starting to encode. */
@@ -15,5 +15,5 @@ export interface FileEncoderOptions extends EncoderOptions {
 export default class FileEncoder extends Writable implements BaseEncoder {
   constructor(options: FileEncoderOptions)
   readonly processedSamples: number
-  getState(): EnumValues<Encoder.State>
+  getState(): EnumValues<EncoderState>
 }

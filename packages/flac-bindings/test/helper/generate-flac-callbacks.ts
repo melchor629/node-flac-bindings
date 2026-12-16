@@ -1,5 +1,9 @@
 import fs from 'node:fs'
-import { Chain, Decoder, Encoder } from '#/api'
+import type {
+  IOCallbacks,
+  Decoder,
+  Encoder,
+} from '#/api.js'
 import { makeFixture } from './fixture'
 import type { FileHandle } from 'node:fs/promises'
 
@@ -185,7 +189,7 @@ const flacCallbacksFixture = makeFixture()(
           // length,
           eof,
           close,
-        } satisfies Chain.IOCallbacks
+        } satisfies IOCallbacks
       }
     })
   }

@@ -1,4 +1,4 @@
-import type { Encoder, EnumValues, metadata } from '../api.js'
+import type { EncoderState, EnumValues, metadata } from '../api.js'
 
 /** Options to be set to the encoder before starting to encode. */
 export interface EncoderOptions {
@@ -101,5 +101,5 @@ export interface BaseEncoder {
   /** Gets the number of processed samples */
   readonly processedSamples: number
   /** Gets the state of the encoder */
-  getState(): EnumValues<Encoder.State>
+  getState(): EnumValues<EncoderState>
 }
