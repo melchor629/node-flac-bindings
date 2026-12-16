@@ -5,7 +5,7 @@ import {
   it as baseTest,
 } from 'vitest'
 import { SimpleIterator, format, metadata } from '../src/api.js'
-import { gc, tagFilesFixture, tempFixture } from './helper/index.js'
+import { gc, tagFilesFixture, tempFixture } from './helper/index.ts'
 
 const it = baseTest.extend(...tagFilesFixture).extend(...tempFixture)
 

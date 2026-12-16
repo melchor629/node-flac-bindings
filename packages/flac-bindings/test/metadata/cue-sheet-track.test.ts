@@ -1,6 +1,6 @@
 import { describe, expect, it as baseTest } from 'vitest'
 import { metadata0, metadata } from '../../src/api.js'
-import { gc, tagFilesFixture } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.ts'
 
 const { CueSheetIndex, CueSheetTrack } = metadata
 const { getCuesheet } = metadata0

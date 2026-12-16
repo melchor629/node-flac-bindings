@@ -10,7 +10,7 @@ import {
   loopPcmAudioFixture,
   tempFixture,
   audioFilesFixture,
-} from '../helper/index.js'
+} from '../helper/index.ts'
 import type { metadata } from '../../src/api.js'
 
 const it = baseTest

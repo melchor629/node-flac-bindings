@@ -20,5 +20,9 @@ export default defineConfig({
     setupFiles: './test/helper/setup.js',
     outputFile: 'tests.junit.xml',
     fsModuleCache: true,
+
+    // optimisations from vitest doctor
+    isolate: false,
+    maxWorkers: 5,
   },
 })

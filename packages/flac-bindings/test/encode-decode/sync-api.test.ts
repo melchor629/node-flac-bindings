@@ -10,7 +10,7 @@ import {
   joinIntoInterleaved,
   loopPcmAudioFixture,
   tempFixture,
-} from '../helper/index.js'
+} from '../helper/index.ts'
 import { metadata } from '../../src/api.js'
 
 const it = baseTest

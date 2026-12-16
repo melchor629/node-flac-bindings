@@ -1,6 +1,6 @@
 import { describe, expect, it as baseTest } from 'vitest'
 import { SimpleIterator, format, metadata } from '../../src/api.js'
-import { gc, tagFilesFixture } from '../helper/index.js'
+import { gc, tagFilesFixture } from '../helper/index.ts'
 
 const { SeekPoint, SeekTableMetadata } = metadata
 const { MetadataType } = format

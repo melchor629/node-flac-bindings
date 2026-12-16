@@ -3,7 +3,7 @@ import {
   format,
   metadata,
 } from '../../src/api.js'
-import { gc } from '../helper/index.js'
+import { gc } from '../helper/index.ts'
 
 const { ApplicationMetadata } = metadata
 const { MetadataType } = format

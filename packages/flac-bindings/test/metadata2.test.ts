@@ -12,7 +12,7 @@ import {
   flacCallbacksFixture,
   tagFilesFixture,
   tempFixture,
-} from './helper/index.js'
+} from './helper/index.ts'
 
 const it = baseTest
   .extend(...tagFilesFixture)
