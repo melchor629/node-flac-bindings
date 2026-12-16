@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { metadata } from '../../src/api.js'
+import { metadata } from '#/api.js'
 import { gc } from '../helper/index.ts'
 
 const {

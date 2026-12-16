@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import { describe, expect, it as baseTest } from 'vitest'
-import { format, metadata0, metadata } from '../src/api.js'
+import { format, metadata0, metadata } from '#/api.js'
 import { gc, tagFilesFixture } from './helper/index.ts'
 
 const it = baseTest.extend(...tagFilesFixture)

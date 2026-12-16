@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   format,
   metadata,
-} from '../../src/api.js'
+} from '#/api.js'
 import { gc } from '../helper/index.ts'
 
 const { ApplicationMetadata } = metadata

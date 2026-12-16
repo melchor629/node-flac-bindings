@@ -10,15 +10,15 @@ import {
   FileEncoder,
   StreamDecoder,
   StreamEncoder,
-} from '../../src/index.js'
-import type { DecoderFormat } from '../../src/decoder/index.js'
+} from '#/index.js'
+import type { DecoderFormat } from '#/decoder/index.js'
 import {
   gc,
   loopPcmAudioFixture,
   tempFixture,
   audioFilesFixture,
 } from '../helper/index.ts'
-import { metadata } from '../../src/api.js'
+import { metadata } from '#/api.js'
 
 const it = baseTest.extend(...audioFilesFixture).extend(...tempFixture).extend(...loopPcmAudioFixture)
 

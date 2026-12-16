@@ -1,4 +1,4 @@
-import { fns } from '../../src/api.js'
+import { fns } from '#/api.js'
 
 /**
  * Joins into interleaved

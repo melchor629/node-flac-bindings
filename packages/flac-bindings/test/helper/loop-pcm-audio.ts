@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { fns } from '../../src/api.js'
+import { fns } from '#/api.js'
 import { comparePCM, getPCMData } from './compare-pcm.js'
 import { pathForFile } from './path-for-file.js'
 import { makeFixture } from './fixture.js'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fns } from '../src/api.js'
+import { fns } from '#/api.js'
 
 const notObjectErrorMessage = 'Expected first argument to be object'
 

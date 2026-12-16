@@ -7,6 +7,6 @@ expect.extend(matchers)
 
 afterAll(async () => {
   // force flush code coverage from C++ code
-  const { _coverageFlush } = await import('../../src/api.js')
+  const { _coverageFlush } = await import('#/api.js')
   _coverageFlush?.()
 })

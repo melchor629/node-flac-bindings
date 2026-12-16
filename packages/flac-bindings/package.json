@@ -31,6 +31,9 @@
     },
     "./package.json": "./package.json"
   },
+  "imports": {
+    "#/*": "./src/*"
+  },
   "scripts": {
     "test": "vitest run",
     "coverage": "../../scripts/coverage.sh"

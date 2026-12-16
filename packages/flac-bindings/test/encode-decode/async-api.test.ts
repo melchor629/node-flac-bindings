@@ -3,7 +3,7 @@ import {
   expect,
   it as baseTest,
 } from 'vitest'
-import { api } from '../../src/index.js'
+import { api } from '#/index.js'
 import {
   flacCallbacksFixture,
   joinIntoInterleaved,
@@ -11,7 +11,7 @@ import {
   tempFixture,
   audioFilesFixture,
 } from '../helper/index.ts'
-import type { metadata } from '../../src/api.js'
+import type { metadata } from '#/api.js'
 
 const it = baseTest
   .extend(...audioFilesFixture)

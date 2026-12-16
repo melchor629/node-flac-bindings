@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { Chain, Decoder, Encoder } from '../../src/api'
+import { Chain, Decoder, Encoder } from '#/api'
 import { makeFixture } from './fixture'
 import type { FileHandle } from 'node:fs/promises'
 

@@ -6,7 +6,7 @@ import {
 } from 'vitest'
 import {
   Chain, Iterator, format, metadata,
-} from '../src/api.js'
+} from '#/api.js'
 import {
   gc,
   flacCallbacksFixture,
