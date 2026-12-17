@@ -274,9 +274,7 @@ describe('seekTableMetadata', () => {
   })
 
   it('templateAppendSpacedPointsBySamples() should throw if num is not a number', () => {
-    expect(
-      () => new SeekTableMetadata().templateAppendSpacedPointsBySamples(null!, 0n),
-    ).toThrow()
+    expect(() => new SeekTableMetadata().templateAppendSpacedPointsBySamples(null!, 0n)).toThrow()
   })
 
   it('templateAppendSpacedPointsBySamples() should throw if totalSamples is not a number', () => {

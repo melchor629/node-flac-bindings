@@ -10,36 +10,44 @@ describe('fns', () => {
     })
 
     it('throws if buffer size is smaller', () => {
-      expect(() => fns.convertSampleFormat({
-        buffer: Buffer.alloc(16),
-        inBps: 2n,
-        samples: 10n,
-      })).toThrow(/Buffer has size/)
+      expect(() =>
+        fns.convertSampleFormat({
+          buffer: Buffer.alloc(16),
+          inBps: 2n,
+          samples: 10n,
+        }),
+      ).toThrow(/Buffer has size/)
     })
 
     it('throws if 0 samples is passed', () => {
-      expect(() => fns.convertSampleFormat({
-        buffer: Buffer.alloc(16),
-        samples: 0n,
-        inBps: 2,
-      })).toThrow(/Invalid value/)
+      expect(() =>
+        fns.convertSampleFormat({
+          buffer: Buffer.alloc(16),
+          samples: 0n,
+          inBps: 2,
+        }),
+      ).toThrow(/Invalid value/)
     })
 
     it('throws for unsupported input bits per sample', () => {
-      expect(() => fns.convertSampleFormat({
-        buffer: Buffer.alloc(16),
-        samples: 2n,
-        inBps: 5n as never,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.convertSampleFormat({
+          buffer: Buffer.alloc(16),
+          samples: 2n,
+          inBps: 5n as never,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('throws for unsupported output bits per sample', () => {
-      expect(() => fns.convertSampleFormat({
-        buffer: Buffer.alloc(16),
-        samples: 2n,
-        inBps: 2n,
-        outBps: 5n as never,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.convertSampleFormat({
+          buffer: Buffer.alloc(16),
+          samples: 2n,
+          inBps: 2n,
+          outBps: 5n as never,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('returns same buffer if no conversion is required', () => {
@@ -55,11 +63,13 @@ describe('fns', () => {
     })
 
     it('scales down properly', () => {
+      // oxfmt-ignore
       const buffer = Buffer.from([
         1, 0, 0,
         2, 0, 0,
         3, 0, 0,
       ])
+      // oxfmt-ignore
       const expectedBuffer = Buffer.from([
         1,
         2,
@@ -76,17 +86,9 @@ describe('fns', () => {
     })
 
     it('scales up properly', () => {
-      const buffer = Buffer.from([
-        1, 0,
-        2, 0,
-        3, 0,
-        -1, -1,
-      ])
+      const buffer = Buffer.from([1, 0, 2, 0, 3, 0, -1, -1])
       const expectedBuffer = Buffer.from([
-        1, 0, 0, 0,
-        2, 0, 0, 0,
-        3, 0, 0, 0,
-        0xFF, 0xFF, 0xFF, 0xFF,
+        1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0xff, 0xff, 0xff, 0xff,
       ])
 
       const returnedBuffer = fns.convertSampleFormat({
@@ -98,15 +100,8 @@ describe('fns', () => {
     })
 
     it('larger buffer with samples provided returns smaller buffer', () => {
-      const buffer = Buffer.from([
-        1, 0,
-        2, 0,
-        3, 0,
-      ])
-      const expectedBuffer = Buffer.from([
-        1, 0, 0, 0,
-        2, 0, 0, 0,
-      ])
+      const buffer = Buffer.from([1, 0, 2, 0, 3, 0])
+      const expectedBuffer = Buffer.from([1, 0, 0, 0, 2, 0, 0, 0])
 
       const returnedBuffer = fns.convertSampleFormat({
         buffer,
@@ -124,66 +119,58 @@ describe('fns', () => {
     })
 
     it('throws if any buffer is not a buffer', () => {
-      expect(() => fns.zipAudio({
-        buffers: [null!],
-        samples: 3,
-      })).toThrow('Expected value in buffers to be a Buffer')
+      expect(() =>
+        fns.zipAudio({
+          buffers: [null!],
+          samples: 3,
+        }),
+      ).toThrow('Expected value in buffers to be a Buffer')
     })
 
     it('throws if any buffer is smaller than expected', () => {
-      expect(() => fns.zipAudio({
-        buffers: [Buffer.alloc(4 * 2), Buffer.alloc(4 * 2)],
-        inBps: 3,
-        samples: 3,
-      })).toThrow('Buffer has size 8 but expected to be at least 9')
+      expect(() =>
+        fns.zipAudio({
+          buffers: [Buffer.alloc(4 * 2), Buffer.alloc(4 * 2)],
+          inBps: 3,
+          samples: 3,
+        }),
+      ).toThrow('Buffer has size 8 but expected to be at least 9')
     })
 
     it('throws if samples is 0', () => {
-      expect(() => fns.zipAudio({
-        buffers: [Buffer.alloc(4 * 2)],
-        inBps: 2,
-        samples: 0,
-      })).toThrow('Invalid value for one of the given properties')
+      expect(() =>
+        fns.zipAudio({
+          buffers: [Buffer.alloc(4 * 2)],
+          inBps: 2,
+          samples: 0,
+        }),
+      ).toThrow('Invalid value for one of the given properties')
     })
 
     it('throws for unsupported input bits per sample', () => {
-      expect(() => fns.zipAudio({
-        buffers: [Buffer.alloc(4 * 2)],
-        samples: 1n,
-        inBps: 5 as 4,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.zipAudio({
+          buffers: [Buffer.alloc(4 * 2)],
+          samples: 1n,
+          inBps: 5 as 4,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('throws for unsupported output bits per sample', () => {
-      expect(() => fns.zipAudio({
-        buffers: [Buffer.alloc(4 * 2)],
-        samples: 2n,
-        inBps: 2,
-        outBps: 5 as 3,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.zipAudio({
+          buffers: [Buffer.alloc(4 * 2)],
+          samples: 2n,
+          inBps: 2,
+          outBps: 5 as 3,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('returns interleaved audio', () => {
-      const buffers = [
-        Buffer.from([
-          1, 0,
-          2, 0,
-          3, 0,
-        ]),
-        Buffer.from([
-          0, 1,
-          0, 2,
-          0, 3,
-        ]),
-      ]
-      const expectedBuffer = Buffer.from([
-        1, 0,
-        0, 1,
-        2, 0,
-        0, 2,
-        3, 0,
-        0, 3,
-      ])
+      const buffers = [Buffer.from([1, 0, 2, 0, 3, 0]), Buffer.from([0, 1, 0, 2, 0, 3])]
+      const expectedBuffer = Buffer.from([1, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 3])
 
       const returnedBuffer = fns.zipAudio({
         buffers,
@@ -197,25 +184,10 @@ describe('fns', () => {
 
     it('returns interleaved audio scaled down', () => {
       const buffers = [
-        Buffer.from([
-          1, 0, 0,
-          2, 0, 0,
-          3, 0, 0,
-        ]),
-        Buffer.from([
-          0, 1, 0,
-          0, 2, 0,
-          0, 3, 0,
-        ]),
+        Buffer.from([1, 0, 0, 2, 0, 0, 3, 0, 0]),
+        Buffer.from([0, 1, 0, 0, 2, 0, 0, 3, 0]),
       ]
-      const expectedBuffer = Buffer.from([
-        1, 0,
-        0, 1,
-        2, 0,
-        0, 2,
-        3, 0,
-        0, 3,
-      ])
+      const expectedBuffer = Buffer.from([1, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 3])
 
       const returnedBuffer = fns.zipAudio({
         buffers,
@@ -229,28 +201,11 @@ describe('fns', () => {
 
     it('returns interleaved audio scaled up', () => {
       const buffers = [
-        Buffer.from([
-          1, 0,
-          2, 0,
-          3, 0,
-          -1, -1,
-        ]),
-        Buffer.from([
-          0, 1,
-          0, 2,
-          0, 3,
-          -1, -1,
-        ]),
+        Buffer.from([1, 0, 2, 0, 3, 0, -1, -1]),
+        Buffer.from([0, 1, 0, 2, 0, 3, -1, -1]),
       ]
       const expectedBuffer = Buffer.from([
-        1, 0, 0,
-        0, 1, 0,
-        2, 0, 0,
-        0, 2, 0,
-        3, 0, 0,
-        0, 3, 0,
-        0xFF, 0xFF, 0xFF,
-        0xFF, 0xFF, 0xFF,
+        1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 2, 0, 3, 0, 0, 0, 3, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
       ])
 
       const returnedBuffer = fns.zipAudio({
@@ -270,67 +225,59 @@ describe('fns', () => {
     })
 
     it('throws if any buffer is not a buffer', () => {
-      expect(() => fns.unzipAudio({
-        buffer: null!,
-      })).toThrow('Expected null to be Buffer')
+      expect(() =>
+        fns.unzipAudio({
+          buffer: null!,
+        }),
+      ).toThrow('Expected null to be Buffer')
     })
 
     it('throws if buffer is smaller than expected', () => {
-      expect(() => fns.unzipAudio({
-        buffer: Buffer.alloc(4 * 2),
-        inBps: 3,
-        samples: 3,
-      })).toThrow('Buffer has size 8 but expected to be at least 18')
+      expect(() =>
+        fns.unzipAudio({
+          buffer: Buffer.alloc(4 * 2),
+          inBps: 3,
+          samples: 3,
+        }),
+      ).toThrow('Buffer has size 8 but expected to be at least 18')
     })
 
     it('throws if samples is 0', () => {
-      expect(() => fns.unzipAudio({
-        buffer: Buffer.alloc(4 * 2),
-        inBps: 2,
-        samples: 0,
-      })).toThrow('Invalid value for one of the given properties')
+      expect(() =>
+        fns.unzipAudio({
+          buffer: Buffer.alloc(4 * 2),
+          inBps: 2,
+          samples: 0,
+        }),
+      ).toThrow('Invalid value for one of the given properties')
     })
 
     it('throws for unsupported input bits per sample', () => {
-      expect(() => fns.unzipAudio({
-        buffer: Buffer.alloc(4 * 2),
-        channels: 1,
-        samples: 1n,
-        inBps: 5 as 4,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.unzipAudio({
+          buffer: Buffer.alloc(4 * 2),
+          channels: 1,
+          samples: 1n,
+          inBps: 5 as 4,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('throws for unsupported output bits per sample', () => {
-      expect(() => fns.unzipAudio({
-        buffer: Buffer.alloc(4 * 2),
-        channels: 1,
-        samples: 2n,
-        inBps: 2,
-        outBps: 5 as 3,
-      })).toThrow(/Unsupported 5 bits per sample/)
+      expect(() =>
+        fns.unzipAudio({
+          buffer: Buffer.alloc(4 * 2),
+          channels: 1,
+          samples: 2n,
+          inBps: 2,
+          outBps: 5 as 3,
+        }),
+      ).toThrow(/Unsupported 5 bits per sample/)
     })
 
     it('returns interleaved audio', () => {
-      const buffer = Buffer.from([
-        1, 0,
-        0, 1,
-        2, 0,
-        0, 2,
-        3, 0,
-        0, 3,
-      ])
-      const expectedBuffers = [
-        Buffer.from([
-          1, 0,
-          2, 0,
-          3, 0,
-        ]),
-        Buffer.from([
-          0, 1,
-          0, 2,
-          0, 3,
-        ]),
-      ]
+      const buffer = Buffer.from([1, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 3])
+      const expectedBuffers = [Buffer.from([1, 0, 2, 0, 3, 0]), Buffer.from([0, 1, 0, 2, 0, 3])]
 
       const returnedBuffer = fns.unzipAudio({
         buffer,
@@ -343,26 +290,8 @@ describe('fns', () => {
     })
 
     it('returns interleaved audio scaled down', () => {
-      const buffer = Buffer.from([
-        1, 0, 0,
-        0, 1, 0,
-        2, 0, 0,
-        0, 2, 0,
-        3, 0, 0,
-        0, 3, 0,
-      ])
-      const expectedBuffers = [
-        Buffer.from([
-          1, 0,
-          2, 0,
-          3, 0,
-        ]),
-        Buffer.from([
-          0, 1,
-          0, 2,
-          0, 3,
-        ]),
-      ]
+      const buffer = Buffer.from([1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 2, 0, 3, 0, 0, 0, 3, 0])
+      const expectedBuffers = [Buffer.from([1, 0, 2, 0, 3, 0]), Buffer.from([0, 1, 0, 2, 0, 3])]
 
       const returnedBuffer = fns.unzipAudio({
         buffer,
@@ -375,29 +304,10 @@ describe('fns', () => {
     })
 
     it('returns interleaved audio scaled up', () => {
-      const buffer = Buffer.from([
-        1, 0,
-        0, 1,
-        2, 0,
-        0, 2,
-        3, 0,
-        0, 3,
-        0xFF, 0xFF,
-        0xFF, 0xFF,
-      ])
+      const buffer = Buffer.from([1, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 3, 0xff, 0xff, 0xff, 0xff])
       const expectedBuffers = [
-        Buffer.from([
-          1, 0, 0,
-          2, 0, 0,
-          3, 0, 0,
-          -1, -1, -1,
-        ]),
-        Buffer.from([
-          0, 1, 0,
-          0, 2, 0,
-          0, 3, 0,
-          -1, -1, -1,
-        ]),
+        Buffer.from([1, 0, 0, 2, 0, 0, 3, 0, 0, -1, -1, -1]),
+        Buffer.from([0, 1, 0, 0, 2, 0, 0, 3, 0, -1, -1, -1]),
       ]
 
       const returnedBuffer = fns.unzipAudio({

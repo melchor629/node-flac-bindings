@@ -2,12 +2,31 @@
   "name": "flac-bindings",
   "version": "5.0.0",
   "description": "libflac bindings to node.js with easy to use API",
+  "keywords": [
+    "binding",
+    "decoder",
+    "encoder",
+    "flac"
+  ],
+  "license": "ISC",
+  "author": "melchor9000",
   "repository": {
     "type": "git",
-    "directory": "packages/flac-bindings",
-    "url": "git+https://github.com/melchor629/node-flac-bindings.git"
+    "url": "git+https://github.com/melchor629/node-flac-bindings.git",
+    "directory": "packages/flac-bindings"
   },
+  "funding": {
+    "type": "individual",
+    "url": "https://ko-fi.com/melchor629"
+  },
+  "files": [
+    "src/*",
+    "README.md"
+  ],
   "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -31,24 +50,20 @@
     },
     "./package.json": "./package.json"
   },
-  "imports": {
-    "#/*": "./src/*"
-  },
   "scripts": {
     "test": "vitest run",
     "coverage": "../../scripts/coverage.sh"
   },
-  "keywords": [
-    "flac",
-    "encoder",
-    "decoder",
-    "binding"
-  ],
-  "author": "melchor9000",
-  "license": "ISC",
   "dependencies": {
-    "obug": "^3.0.0",
-    "detect-libc": "^2.0.1"
+    "detect-libc": "^2.0.1",
+    "obug": "^3.0.0"
+  },
+  "devDependencies": {
+    "@melchor629/flac-bindings-lib": "*",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "jest-extended": "^7.0.0",
+    "vitest": "^5.0.0"
   },
   "peerDependencies": {
     "@melchor629/flac-bindings-lib": "5.0.0"
@@ -68,23 +83,8 @@
     "@melchor629/flac-bindings-lib-win32-x64": "5.0.0",
     "@melchor629/flac-bindings-lib-win32-x86": "5.0.0"
   },
-  "devDependencies": {
-    "@melchor629/flac-bindings-lib": "*",
-    "@types/node": "^24.0.0",
-    "@vitest/coverage-v8": "^5.0.0",
-    "jest-extended": "^7.0.0",
-    "vitest": "^5.0.0"
-  },
   "engines": {
-    "node": ">=22.14.0",
-    "electron": ">=35.0.0"
-  },
-  "funding": {
-    "type": "individual",
-    "url": "https://ko-fi.com/melchor629"
-  },
-  "files": [
-    "src/*",
-    "README.md"
-  ]
+    "electron": ">=35.0.0",
+    "node": ">=22.14.0"
+  }
 }

@@ -1,6 +1,6 @@
+import { FileEncoder } from 'flac-bindings'
 // requires sox (macOS/Windows) or arecord (Linux)
 import mic from 'mic'
-import { FileEncoder } from 'flac-bindings'
 import createArgs from './_args.js'
 
 const args = createArgs(import.meta.url)
@@ -14,12 +14,14 @@ const micro = mic({
 
 micro
   .getAudioStream()
-  .pipe(new FileEncoder({
-    file: args[0] || 'out.flac',
-    bitsPerSample: 16,
-    channels: 1,
-    samplerate: 44100,
-  }))
+  .pipe(
+    new FileEncoder({
+      file: args[0] || 'out.flac',
+      bitsPerSample: 16,
+      channels: 1,
+      samplerate: 44100,
+    }),
+  )
   .on('error', (error) => {
     console.error(error)
   })

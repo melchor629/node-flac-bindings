@@ -39,11 +39,15 @@ const checkBuildDeps = async () => {
     import('node-addon-api').catch(() => null),
   ])
   if (!cmakeJs) {
-    process.stderr.write('[!!] cmake-js peer dependency is not installed. It is required to build the sources.\n')
+    process.stderr.write(
+      '[!!] cmake-js peer dependency is not installed. It is required to build the sources.\n',
+    )
     hasSomethingWrong = true
   }
   if (!nodeAddonApi) {
-    process.stderr.write('[!!] node-addon-api peer dependency is not installed. It is required to build the sources.\n')
+    process.stderr.write(
+      '[!!] node-addon-api peer dependency is not installed. It is required to build the sources.\n',
+    )
     hasSomethingWrong = true
   }
 

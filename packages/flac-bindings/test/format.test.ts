@@ -50,7 +50,9 @@ describe('format', () => {
   })
 
   it('vorbiscommentEntryIsLegal() should throw if the argument is not string', () => {
-    expect(() => format.vorbiscommentEntryIsLegal(new Map() as never)).toThrow(/Expected .+? to be string/)
+    expect(() => format.vorbiscommentEntryIsLegal(new Map() as never)).toThrow(
+      /Expected .+? to be string/,
+    )
   })
 
   it('vorbiscommentEntryNameIsLegal() should work', () => {
@@ -59,7 +61,9 @@ describe('format', () => {
   })
 
   it('vorbiscommentEntryNameIsLegal() should throw if the argument is not string', () => {
-    expect(() => format.vorbiscommentEntryNameIsLegal(String as never)).toThrow(/Expected .+? to be string/)
+    expect(() => format.vorbiscommentEntryNameIsLegal(String as never)).toThrow(
+      /Expected .+? to be string/,
+    )
   })
 
   it('vorbiscommentEntryValueIsLegal() should work', () => {
@@ -75,8 +79,9 @@ describe('format', () => {
   })
 
   it('seektableIsLegal() with value not SeekTableMetadata should throw', () => {
-    expect(() => format.seektableIsLegal(new metadata.ApplicationMetadata() as never))
-      .toThrow(/is not of type SeekTable/)
+    expect(() => format.seektableIsLegal(new metadata.ApplicationMetadata() as never)).toThrow(
+      /is not of type SeekTable/,
+    )
   })
 
   it('seektableSort() should work', () => {
@@ -84,15 +89,17 @@ describe('format', () => {
   })
 
   it('seektableSort() with value not SeekTableMetadata should throw', () => {
-    expect(() => format.seektableSort(new metadata.ApplicationMetadata() as never))
-      .toThrow(/is not of type SeekTable/)
+    expect(() => format.seektableSort(new metadata.ApplicationMetadata() as never)).toThrow(
+      /is not of type SeekTable/,
+    )
   })
 
   it('cuesheetIsLegal() should return reason if wrong', () => {
     const cuesheet = new metadata.CueSheetMetadata()
     expect(format.cuesheetIsLegal(cuesheet)).toBeString()
-    expect(format.cuesheetIsLegal(cuesheet))
-      .toBe('cue sheet must have at least one track (the lead-out)')
+    expect(format.cuesheetIsLegal(cuesheet)).toBe(
+      'cue sheet must have at least one track (the lead-out)',
+    )
   })
 
   it('cuesheetIsLegal() should return null if ok', () => {
@@ -103,8 +110,9 @@ describe('format', () => {
   })
 
   it('cuesheetIsLegal() with value not CueSheetMetadata should throw', () => {
-    expect(() => format.cuesheetIsLegal(new metadata.ApplicationMetadata() as never))
-      .toThrow(/is not of type CueSheet/)
+    expect(() => format.cuesheetIsLegal(new metadata.ApplicationMetadata() as never)).toThrow(
+      /is not of type CueSheet/,
+    )
   })
 
   it('pictureIsLegal() should return null if ok', () => {
@@ -115,13 +123,15 @@ describe('format', () => {
     const picture = new metadata.PictureMetadata()
     picture.mimeType = 'ƒ'
     expect(format.pictureIsLegal(picture)).toBeString()
-    expect(format.pictureIsLegal(picture))
-      .toMatch(/^MIME type string must contain only printable ASCII characters/)
+    expect(format.pictureIsLegal(picture)).toMatch(
+      /^MIME type string must contain only printable ASCII characters/,
+    )
   })
 
   it('pictureIsLegal() with value not PictureMetadata should throw', () => {
-    expect(() => format.pictureIsLegal(new metadata.ApplicationMetadata() as never))
-      .toThrow(/is not of type Picture/)
+    expect(() => format.pictureIsLegal(new metadata.ApplicationMetadata() as never)).toThrow(
+      /is not of type Picture/,
+    )
   })
 
   describe.each([
@@ -141,8 +151,9 @@ describe('format', () => {
     })
 
     it(`${t} and ${t}String should contain the same values`, () => {
-      expect(Object.values(format[t]).map((v: number) => v.toString()))
-        .toStrictEqual(Object.keys(format[`${t}String`]))
+      expect(Object.values(format[t]).map((v: number) => v.toString())).toStrictEqual(
+        Object.keys(format[`${t}String`]),
+      )
       expect(Object.values(format[`${t}String`])).toStrictEqual(Object.keys(format[t]))
     })
   })

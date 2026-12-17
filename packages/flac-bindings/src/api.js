@@ -26,7 +26,9 @@ try {
   }
 }
 if (lib == null) {
-  throw new Error(`Could not find any pre-compiled package. Please install '${libPackageName}' with all required elements to compile the code.`)
+  throw new Error(
+    `Could not find any pre-compiled package. Please install '${libPackageName}' with all required elements to compile the code.`,
+  )
 }
 /* v8 ignore end */
 

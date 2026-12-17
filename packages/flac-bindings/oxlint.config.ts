@@ -16,7 +16,7 @@ export default melchor629Config({
         rules: {
           'no-empty-pattern': 'off',
         },
-      }
-    ]
+      },
+    ],
   },
 })

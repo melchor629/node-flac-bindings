@@ -1,12 +1,7 @@
 {
-  "include": [
-    "test/**/*.ts",
-    "test/**/*.js"
-  ],
+  "include": ["test/**/*.ts", "test/**/*.js"],
   "compilerOptions": {
-    "lib": [
-      "ESNext"
-    ],
+    "lib": ["ESNext"],
     "composite": true,
     "emitDeclarationOnly": true,
     "allowImportingTsExtensions": true,
@@ -19,8 +14,6 @@
     "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": [
-      "node"
-    ],
+    "types": ["node"]
   }
 }

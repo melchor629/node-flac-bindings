@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  format,
-  metadata,
-} from '#/api.js'
+import { format, metadata } from '#/api.js'
 import { gc } from '../helper/index.ts'
 
 const { ApplicationMetadata } = metadata
@@ -41,7 +38,9 @@ describe('applicationMetadata', () => {
     const am = new ApplicationMetadata()
 
     am.data = Buffer.from('this is a wonderful data that is useless per se, pero bueno')
-    expect(am.data).toStrictEqual(Buffer.from('this is a wonderful data that is useless per se, pero bueno'))
+    expect(am.data).toStrictEqual(
+      Buffer.from('this is a wonderful data that is useless per se, pero bueno'),
+    )
   })
 
   describe('gc', () => {

@@ -1,18 +1,7 @@
 import fs from 'node:fs/promises'
-import {
-  describe,
-  expect,
-  it as baseTest,
-} from 'vitest'
-import {
-  Chain, Iterator, format, metadata,
-} from '#/api.js'
-import {
-  gc,
-  flacCallbacksFixture,
-  tagFilesFixture,
-  tempFixture,
-} from './helper/index.ts'
+import { describe, expect, it as baseTest } from 'vitest'
+import { Chain, Iterator, format, metadata } from '#/api.js'
+import { gc, flacCallbacksFixture, tagFilesFixture, tempFixture } from './helper/index.ts'
 
 const it = baseTest
   .extend(...tagFilesFixture)
@@ -62,7 +51,9 @@ describe('chain & Iterator', () => {
       const filePath = pathForFile('el.flac')
       const ch = new Chain()
 
-      await expect(() => ch.readAsync(filePath)).rejects.toThrow(/Chain operation failed: ERROR_OPENING_FILE/)
+      await expect(() => ch.readAsync(filePath)).rejects.toThrow(
+        /Chain operation failed: ERROR_OPENING_FILE/,
+      )
 
       await expect(() => fs.access(filePath)).rejects.toThrow(/^ENOENT: no such file or directory/)
     })
@@ -84,38 +75,46 @@ describe('chain & Iterator', () => {
     })
 
     it('throws if the first argument is not an object (ogg version)', () => {
-      expect(() => new Chain().readOggWithCallbacks(7 as never)).toThrow(/Expected .+? to be object/)
+      expect(() => new Chain().readOggWithCallbacks(7 as never)).toThrow(
+        /Expected .+? to be object/,
+      )
     })
 
     it('throws if the lacks callbacks (flac version)', async () => {
-      await expect(() => new Chain().readWithCallbacks({} as never)).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
+      await expect(() => new Chain().readWithCallbacks({} as never)).rejects.toThrow(
+        /Chain operation failed: INVALID_CALLBACKS/,
+      )
     })
 
     it('throws if the lacks callbacks (ogg version)', async () => {
-      await expect(() => new Chain().readOggWithCallbacks({} as never)).rejects.toThrow(/Chain operation failed: INVALID_CALLBACKS/)
+      await expect(() => new Chain().readOggWithCallbacks({} as never)).rejects.toThrow(
+        /Chain operation failed: INVALID_CALLBACKS/,
+      )
     })
 
     it('returns works if the file can be read', async ({ flacCallbacks, pathForFile }) => {
       const callbacks = await flacCallbacks.flacio(pathForFile('vc-cs.flac'), 'r')
       const chain = new Chain()
-      await expect(
-        chain.readWithCallbacks(callbacks),
-      ).resolves.not.toThrow()
+      await expect(chain.readWithCallbacks(callbacks)).resolves.not.toThrow()
     })
 
     it('throws if the file cannot be read', async () => {
       const chain = new Chain()
-      await expect(() => chain.readWithCallbacks({
-        read: () => 0,
-        seek: () => -1,
-        tell: () => BigInt(0),
-        close: () => 0,
-      })).rejects.toThrow(/Chain operation failed: SEEK_ERROR/)
+      await expect(() =>
+        chain.readWithCallbacks({
+          read: () => 0,
+          seek: () => -1,
+          tell: () => BigInt(0),
+          close: () => 0,
+        }),
+      ).rejects.toThrow(/Chain operation failed: SEEK_ERROR/)
     })
   })
 
   describe('iterator', () => {
-    it('createIterator() returns an iterator and iterates over the blocks correctly', ({ pathForFile }) => {
+    it('createIterator() returns an iterator and iterates over the blocks correctly', ({
+      pathForFile,
+    }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
 
@@ -148,7 +147,9 @@ describe('chain & Iterator', () => {
       expect(m.done).toBeTruthy()
     })
 
-    it('new Iterator() creates an iterator from the chain and iterates over the blocks correctly', ({ pathForFile }) => {
+    it('new Iterator() creates an iterator from the chain and iterates over the blocks correctly', ({
+      pathForFile,
+    }) => {
       const filePath = pathForFile('vc-p.flac')
       const ch = new Chain()
       const si = new Iterator()
@@ -485,7 +486,10 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks)', async ({ flacCallbacks, temp }) => {
+    it('modify the blocks and write should modify the file correctly (callbacks)', async ({
+      flacCallbacks,
+      temp,
+    }) => {
       const tmpFile = await temp.createFileFromFile('no.flac')
       const readCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
@@ -513,7 +517,10 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async ({ flacCallbacks, temp }) => {
+    it('modify the blocks and write should modify the file correctly (callbacks + tempfile)', async ({
+      flacCallbacks,
+      temp,
+    }) => {
       const tmpFile = await temp.createFileFromFile('no.flac')
       const readCallbacks = await flacCallbacks.flacio(tmpFile.path, 'r')
       const ch = new Chain()
@@ -543,7 +550,9 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (sync + new file)', async ({ temp }) => {
+    it('modify the blocks and write should modify the file correctly (sync + new file)', async ({
+      temp,
+    }) => {
       const tmpFile = await temp.createFileFromFile('no.flac')
       const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 
@@ -572,7 +581,9 @@ describe('chain & Iterator', () => {
       ])
     })
 
-    it('modify the blocks and write should modify the file correctly (async + new file)', async ({ temp }) => {
+    it('modify the blocks and write should modify the file correctly (async + new file)', async ({
+      temp,
+    }) => {
       const tmpFile = await temp.createFileFromFile('no.flac')
       const tmpFile2 = await temp.createFile('metadata2.chain-iterator-new')
 

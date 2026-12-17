@@ -2,12 +2,15 @@ import cp from 'node:child_process'
 
 /**
  * Decodes a flac file using `flac` cli tool
+ *
  * @param file Path to a flac file
  * @param ogg Set to `true` if the file is ogg/flac
  * @returns The `stdout` buffer
  */
 const readFlacUsingCli = (file: string, ogg: boolean) => {
-  const result = cp.spawnSync('flac', ['-d', '-c', file, ogg ? '--ogg' : '--no-ogg'], { encoding: 'buffer' })
+  const result = cp.spawnSync('flac', ['-d', '-c', file, ogg ? '--ogg' : '--no-ogg'], {
+    encoding: 'buffer',
+  })
   if (result.error) {
     throw result.error
   }
@@ -20,6 +23,7 @@ const readFlacUsingCli = (file: string, ogg: boolean) => {
 
 /**
  * From given WAV buffer, extracts the PCM data
+ *
  * @param buffer WAV buffer
  * @returns The PCM data of the WAV file
  */
@@ -31,12 +35,18 @@ export const getPCMData = (buffer: Buffer) => {
 
 /**
  * Compare raw PCM data between a flac file and expected audio.
+ *
  * @param okData Expected data
  * @param flacFile Path to the flac file or raw PCM data
  * @param bitsPerSample Bits per sample of the audio
  * @param ogg Set to `true` if the file is ogg/flac
  */
-export const comparePCM = (okData: Buffer, flacFile: string | Buffer, bitsPerSample = 16, ogg = false) => {
+export const comparePCM = (
+  okData: Buffer,
+  flacFile: string | Buffer,
+  bitsPerSample = 16,
+  ogg = false,
+) => {
   const convertedData = Buffer.isBuffer(flacFile)
     ? flacFile
     : getPCMData(readFlacUsingCli(flacFile, ogg))

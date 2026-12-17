@@ -2,6 +2,7 @@ import { format } from 'flac-bindings/api'
 
 /**
  * Pretty prints any metadata object.
+ *
  * @param {import('flac-bindings/api').metadata.AnyMetadata} metadata Object to pretty print.
  */
 const printMetadata = (metadata) => {

@@ -1,15 +1,9 @@
 import fs from 'node:fs/promises'
-import {
-  describe,
-  expect,
-  it as baseTest,
-} from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
 import { SimpleIterator, format, metadata } from '#/api.js'
 import { gc, tagFilesFixture, tempFixture } from './helper/index.ts'
 
-const it = baseTest
-  .extend(...tagFilesFixture)
-  .extend(...tempFixture)
+const it = baseTest.extend(...tagFilesFixture).extend(...tempFixture)
 
 describe('simpleIterator', () => {
   describe('init', () => {
@@ -47,9 +41,9 @@ describe('simpleIterator', () => {
       const filePath = pathForFile('el.flac')
       const si = new SimpleIterator()
 
-      await expect(
-        () => si.initAsync(filePath),
-      ).rejects.toThrow(/SimpleIterator initialization failed: ERROR_OPENING_FILE/)
+      await expect(() => si.initAsync(filePath)).rejects.toThrow(
+        /SimpleIterator initialization failed: ERROR_OPENING_FILE/,
+      )
 
       await expect(() => fs.access(filePath)).rejects.toThrow()
     })

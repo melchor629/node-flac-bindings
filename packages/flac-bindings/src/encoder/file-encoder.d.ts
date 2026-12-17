@@ -9,8 +9,7 @@ export interface FileEncoderOptions extends EncoderOptions {
 }
 
 /**
- * FLAC encoder which receives an interleaved PCM stream and writes it into
- * a file.
+ * FLAC encoder which receives an interleaved PCM stream and writes it into a file.
  */
 export default class FileEncoder extends Writable implements BaseEncoder {
   constructor(options: FileEncoderOptions)

@@ -1,12 +1,10 @@
 import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { audioFilesFixture, tagFilesFixture } from './path-for-file'
 import { makeFixture } from './fixture'
+import type { audioFilesFixture, tagFilesFixture } from './path-for-file'
 
-const tempFixture = makeFixture<[
-  typeof audioFilesFixture | typeof tagFilesFixture
-]>()(
+const tempFixture = makeFixture<[typeof audioFilesFixture | typeof tagFilesFixture]>()(
   'temp',
   async ({ pathForFile }, { onCleanup }) => {
     const tmpDirPathPrefix = join(tmpdir(), 'flac-bindings.')
@@ -27,7 +25,7 @@ const tempFixture = makeFixture<[
         return { path }
       },
     })
-  }
+  },
 )
 
 export default tempFixture

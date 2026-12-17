@@ -1,12 +1,10 @@
 import { cpus } from 'node:os'
-import {
-  Encoder,
-  EncoderBuilder, fns, format,
-} from '../api.js'
+import { Encoder, EncoderBuilder, fns, format } from '../api.js'
 
 class BaseEncoder {
   /**
    * Stores all options in the object
+   *
    * @param {import('./interfaces').EncoderOptions} options Object of options
    * @param {(enc: EncoderBuilder) => Promise<Encoder>} initEncoder
    * @param {(enc: EncoderBuilder) => Promise<Encoder>} initOggEncoder
@@ -20,10 +18,7 @@ class BaseEncoder {
     // default values
     this._channels = 2
     this._bitsPerSample = 16
-    this._builder = new EncoderBuilder()
-      .setChannels(2)
-      .setBitsPerSample(16)
-      .setSampleRate(44100)
+    this._builder = new EncoderBuilder().setChannels(2).setBitsPerSample(16).setSampleRate(44100)
 
     this._initEncoder = initEncoder
     this._initOggEncoder = initOggEncoder
@@ -42,8 +37,9 @@ class BaseEncoder {
 
   /**
    * Converts the buffer to int32_t if necessary
+   *
    * @param {Buffer} inputChunk A chunk of data
-   * @returns {Buffer} converted buffer
+   * @returns {Buffer} Converted buffer
    */
   convertToInt32Buffer(inputChunk) {
     if (this._inputAs32) {
@@ -66,11 +62,13 @@ class BaseEncoder {
     })
 
     if (samples !== chunk.length / inBps / this._channels) {
-      const extraBytes = chunk.length - (samples * inBps * this._channels)
+      const extraBytes = chunk.length - samples * inBps * this._channels
       const remainingBuffer = Buffer.allocUnsafe(extraBytes)
       chunk.copy(remainingBuffer, 0, samples * inBps * this._channels)
       this._storedChunks.push(remainingBuffer)
-      this._debug(`There are extra bytes which will be stored for the next process (${remainingBuffer.length})`)
+      this._debug(
+        `There are extra bytes which will be stored for the next process (${remainingBuffer.length})`,
+      )
     }
 
     return buffer
@@ -78,6 +76,7 @@ class BaseEncoder {
 
   /**
    * Sets the options to the encoder
+   *
    * @param {import('./interfaces').EncoderOptions} options Object of options
    */
   setOptionsToEncoder(options) {
@@ -167,6 +166,7 @@ class BaseEncoder {
 
   /**
    * Process a chunk of data through the encoder
+   *
    * @param {Buffer[]} chunks A chunk of data
    * @param {(err?: any) => void} callback Callback to notify end of process
    */
@@ -211,6 +211,7 @@ class BaseEncoder {
 
   /**
    * Finalize the encoding process by flushing the encoder.
+   *
    * @param {(err?: any) => void} callback Callback to notify end of process
    */
   async finishEncoder(callback) {

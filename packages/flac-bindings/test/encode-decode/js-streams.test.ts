@@ -1,26 +1,15 @@
 import events from 'node:events'
 import fs from 'node:fs'
-import {
-  describe,
-  expect,
-  it as baseTest,
-} from 'vitest'
-import {
-  FileDecoder,
-  FileEncoder,
-  StreamDecoder,
-  StreamEncoder,
-} from '#/index.js'
-import type { DecoderFormat } from '#/decoder/index.js'
-import {
-  gc,
-  loopPcmAudioFixture,
-  tempFixture,
-  audioFilesFixture,
-} from '../helper/index.ts'
+import { describe, expect, it as baseTest } from 'vitest'
 import { metadata } from '#/api.js'
+import type { DecoderFormat } from '#/decoder/index.js'
+import { FileDecoder, FileEncoder, StreamDecoder, StreamEncoder } from '#/index.js'
+import { gc, loopPcmAudioFixture, tempFixture, audioFilesFixture } from '../helper/index.ts'
 
-const it = baseTest.extend(...audioFilesFixture).extend(...tempFixture).extend(...loopPcmAudioFixture)
+const it = baseTest
+  .extend(...audioFilesFixture)
+  .extend(...tempFixture)
+  .extend(...loopPcmAudioFixture)
 
 describe('encode & decode: js streams', () => {
   describe('stream', () => {
@@ -128,8 +117,12 @@ describe('encode & decode: js streams', () => {
 
       input.pipe(dec)
       dec.on('data', (chunk: Buffer) => chunks.push(chunk))
-      dec.on('end-link', () => { endLinks += 1 })
-      dec.on('metadata', () => { metadata += 1 })
+      dec.on('end-link', () => {
+        endLinks += 1
+      })
+      dec.on('metadata', () => {
+        metadata += 1
+      })
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -328,12 +321,14 @@ describe('encode & decode: js streams', () => {
         numThreads: true,
       })
 
-      await expect((async () => {
-        enc.write(Buffer.alloc(1000 * 2 * 2))
-        enc.end()
-        enc.on('data', () => undefined)
-        await events.once(enc, 'end')
-      })()).resolves.not.toThrow()
+      await expect(
+        (async () => {
+          enc.write(Buffer.alloc(1000 * 2 * 2))
+          enc.end()
+          enc.on('data', () => undefined)
+          await events.once(enc, 'end')
+        })(),
+      ).resolves.not.toThrow()
     })
 
     it('encoder with no data does not write anything', async () => {
@@ -343,7 +338,9 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 16,
       })
 
-      await new Promise((resolve) => { enc.end(resolve) })
+      await new Promise((resolve) => {
+        enc.end(resolve)
+      })
 
       expect(enc.processedSamples).toBe(0)
     })
@@ -351,7 +348,9 @@ describe('encode & decode: js streams', () => {
     it('decoder with no data does not write anything', async () => {
       const dec = new StreamDecoder()
 
-      await new Promise((resolve) => { dec.end(resolve) })
+      await new Promise((resolve) => {
+        dec.end(resolve)
+      })
 
       expect(dec.processedSamples).toBe(0)
     })
@@ -380,7 +379,11 @@ describe('encode & decode: js streams', () => {
 
     it('encode/decode using file (ogg)', async ({ loopPcmAudio, pathForFile, temp }) => {
       const tmpFile = await temp.createFile('encode-decode.js-streams')
-      const dec = new FileDecoder({ file: pathForFile('loop.oga'), outputAs32: false, isOggStream: true })
+      const dec = new FileDecoder({
+        file: pathForFile('loop.oga'),
+        outputAs32: false,
+        isOggStream: true,
+      })
       const enc = new FileEncoder({
         file: tmpFile.path,
         samplerate: 44100,
@@ -446,7 +449,11 @@ describe('encode & decode: js streams', () => {
     })
 
     it('decode using file (ogg)', async ({ loopPcmAudio, pathForFile }) => {
-      const dec = new FileDecoder({ outputAs32: false, file: pathForFile('loop.oga'), isOggStream: true })
+      const dec = new FileDecoder({
+        outputAs32: false,
+        file: pathForFile('loop.oga'),
+        isOggStream: true,
+      })
       const chunks: Buffer[] = []
 
       dec.on('data', (chunk: Buffer) => chunks.push(chunk))
@@ -471,8 +478,12 @@ describe('encode & decode: js streams', () => {
       const okData = await loopPcmAudio.getRawData()
 
       dec.on('data', (chunk: Buffer) => chunks.push(chunk))
-      dec.on('end-link', () => { endLinks += 1 })
-      dec.on('metadata', () => { metadata += 1 })
+      dec.on('end-link', () => {
+        endLinks += 1
+      })
+      dec.on('metadata', () => {
+        metadata += 1
+      })
       await events.once(dec, 'end')
 
       const raw = Buffer.concat(chunks)
@@ -591,7 +602,11 @@ describe('encode & decode: js streams', () => {
     })
 
     it('file decoder should emit metadata when required', async ({ pathForFile }) => {
-      const dec = new FileDecoder({ outputAs32: true, metadata: true, file: pathForFile('loop.flac') })
+      const dec = new FileDecoder({
+        outputAs32: true,
+        metadata: true,
+        file: pathForFile('loop.flac'),
+      })
       const metadataBlocks: metadata.AnyMetadata[] = []
 
       dec.on('metadata', (metadata: metadata.AnyMetadata) => metadataBlocks.push(metadata))
@@ -605,7 +620,9 @@ describe('encode & decode: js streams', () => {
     it('file decoder should fail if file does not exist', async ({ pathForFile }) => {
       const dec = new FileDecoder({ file: pathForFile('does not exist.flac') })
 
-      await expect(() => events.once(dec, 'data')).rejects.toThrow('Decoder initialization failed: ERROR_OPENING_FILE')
+      await expect(() => events.once(dec, 'data')).rejects.toThrow(
+        'Decoder initialization failed: ERROR_OPENING_FILE',
+      )
     })
 
     it('file encoder should fail if file cannot write', async ({ pathForFile }) => {
@@ -618,7 +635,9 @@ describe('encode & decode: js streams', () => {
       })
 
       enc.write(Buffer.alloc(1000 * 2))
-      await expect(() => events.once(enc, 'data')).rejects.toThrow('Encoder initialization failed: ENCODER_ERROR')
+      await expect(() => events.once(enc, 'data')).rejects.toThrow(
+        'Encoder initialization failed: ENCODER_ERROR',
+      )
 
       // ENCODER_ERROR means that the error is described in getState()
       expect(enc.getState()).toBe(6) // IO_ERROR
@@ -655,7 +674,9 @@ describe('encode & decode: js streams', () => {
         bitsPerSample: 16,
       })
 
-      await new Promise((resolve) => { enc.end(resolve) })
+      await new Promise((resolve) => {
+        enc.end(resolve)
+      })
 
       expect(enc.processedSamples).toBe(0)
     })

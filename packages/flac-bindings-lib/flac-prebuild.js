@@ -13,7 +13,7 @@ import packageJson from './package.json' with { type: 'json' }
 
 const opts = {
   arch: process.env.NODE_ARCH || process.arch,
-  libc: process.env.LIBC || await detectLibc.family() || '',
+  libc: process.env.LIBC || (await detectLibc.family()) || '',
   name: packageJson.name.replace('@melchor629/', ''),
   napiVersion: packageJson.binary.napi_versions[0],
   platform: process.platform,
@@ -22,7 +22,6 @@ const opts = {
 }
 
 /**
- *
  * @param {string} command
  * @param {readonly string[]} args
  * @returns {Promise<cp.ChildProcess>}
@@ -89,33 +88,45 @@ if (process.platform !== 'win32') {
 process.stdout.write('\n> Adding additional files\n')
 const README = path.join('build', 'Release', 'README.md')
 process.stdout.write(`  - ${README}\n`)
-await fs.writeFile(README, `# ${packageName}
+await fs.writeFile(
+  README,
+  `# ${packageName}
 
 Native library of [\`flac-bindings\`](https://www.npmjs.com/package/flac-bindings) for version ${opts.version} and napi v${opts.napiVersion}, OS ${opts.platform}${opts.libc} and CPU ${opts.arch}.
-`)
+`,
+)
 const napiPackageJson = path.join('build', 'Release', 'package.json')
 process.stdout.write(`  - ${napiPackageJson}\n`)
-await fs.writeFile(napiPackageJson, JSON.stringify({
-  name: `@melchor629/${packageName}`,
-  version: opts.version,
-  main: 'flac-bindings.node',
-  files: ['flac-bindings.node', 'README.md'],
-  cpu: [opts.arch],
-  os: [opts.platform],
-  libc: opts.libc ? [opts.libc] : undefined,
-  author: packageJson.author,
-  license: packageJson.license,
-  repository: packageJson.repository,
-  engines: packageJson.engines,
-  libflac: packageJson.libflac,
-  libogg: packageJson.libogg,
-}, null, 2))
+await fs.writeFile(
+  napiPackageJson,
+  JSON.stringify(
+    {
+      name: `@melchor629/${packageName}`,
+      version: opts.version,
+      main: 'flac-bindings.node',
+      files: ['flac-bindings.node', 'README.md'],
+      cpu: [opts.arch],
+      os: [opts.platform],
+      libc: opts.libc ? [opts.libc] : undefined,
+      author: packageJson.author,
+      license: packageJson.license,
+      repository: packageJson.repository,
+      engines: packageJson.engines,
+      libflac: packageJson.libflac,
+      libogg: packageJson.libogg,
+    },
+    null,
+    2,
+  ),
+)
 
 // package
 process.stdout.write(`\n> Packaging for napi v${opts.napiVersion}\n`)
 const tarStream = tar.pack()
 const outputStream = createWriteStream(tarPath)
-const zstdStream = zlib.createZstdCompress({ params: { [zlib.constants.ZSTD_c_compressionLevel]: 12 } })
+const zstdStream = zlib.createZstdCompress({
+  params: { [zlib.constants.ZSTD_c_compressionLevel]: 12 },
+})
 
 tarStream.pipe(zstdStream).pipe(outputStream)
 

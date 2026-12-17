@@ -146,7 +146,9 @@ class StreamDecoder extends stream.Transform {
       while (!this._chunksIsAlmostEmpty() && this._dec !== null) {
         // a processSingle needs data, and have received enough, so it is time to unblock
         if (this._fillUpPause) {
-          this._debug('Another processSingle call is blocked and there is enough data -> unblocking')
+          this._debug(
+            'Another processSingle call is blocked and there is enough data -> unblocking',
+          )
           this._fillUpPause()
           callback()
           return
@@ -251,7 +253,9 @@ class StreamDecoder extends stream.Transform {
       return { bytes: 0, returnValue: flac.Decoder.ReadStatus.END_OF_STREAM }
     }
 
-    this._debug(`There is no chunks of data to be read (wanted ${buffer.length}) -> blocking processSingle`)
+    this._debug(
+      `There is no chunks of data to be read (wanted ${buffer.length}) -> blocking processSingle`,
+    )
     // there is not enough data: block the processSingle
     //   1. store the required bytes
     this._lastBytesDemanded = buffer.length

@@ -15,9 +15,8 @@ class StreamEncoder extends Transform {
     this._baseEncoder = new BaseEncoder(
       options,
       (builder) => builder.buildWithStreamAsync(this._writeFlac.bind(this), null, null, null),
-      (builder) => (
-        builder.buildWithOggStreamAsync(null, this._writeFlac.bind(this), null, null, null)
-      ),
+      (builder) =>
+        builder.buildWithOggStreamAsync(null, this._writeFlac.bind(this), null, null, null),
       this._debug,
     )
 

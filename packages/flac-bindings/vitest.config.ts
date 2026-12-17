@@ -10,10 +10,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src'],
       exclude: ['**/*.d.ts'],
-      reporter: [
-        'text',
-        ['lcovonly', { file: 'js.info', projectRoot: '../..' }],
-      ],
+      reporter: ['text', ['lcovonly', { file: 'js.info', projectRoot: '../..' }]],
     },
     include: ['test/**/*.test.[jt]s'],
     reporters: isCI ? ['default', 'junit'] : ['default'],

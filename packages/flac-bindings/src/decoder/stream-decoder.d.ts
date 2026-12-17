@@ -2,12 +2,12 @@ import { Transform } from 'node:stream'
 import type { BaseDecoder, DecoderOptions, DecoderPosition } from './interfaces.js'
 
 /**
- * FLAC decoder which transforms a stream of FLAC (or Ogg/FLAC) into
- * a interleaved raw PCM stream.
- * @emits metadata When a metadata block is received, the event will be fired
- * @emits format When the decoder knows the exact format of the flac
- * @emits flac-error When there is an error on the decoding
- * @emits end-link When chained decoding is enabled and a link finishes
+ * FLAC decoder which transforms a stream of FLAC (or Ogg/FLAC) into a interleaved raw PCM stream.
+ *
+ * @fires metadata When a metadata block is received, the event will be fired
+ * @fires format When the decoder knows the exact format of the flac
+ * @fires flac-error When there is an error on the decoding
+ * @fires end-link When chained decoding is enabled and a link finishes
  */
 export default class StreamDecoder extends Transform implements BaseDecoder {
   constructor(props?: DecoderOptions)

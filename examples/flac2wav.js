@@ -1,6 +1,6 @@
 import fs from 'node:fs'
-import wav from 'wav'
 import { FileDecoder } from 'flac-bindings'
+import wav from 'wav'
 import createArgs from './_args.js'
 
 const args = createArgs(import.meta.url)
@@ -38,7 +38,9 @@ decoder.once('data', (chunk) => {
 decoder
   .on('end', () => {
     const { totalSeconds } = decoder.getProgress()
-    process.stdout.write(`\r[${(100).toFixed(1)}%] ${totalSeconds.toFixed(1)}s / ${totalSeconds.toFixed(1)}s\n`)
+    process.stdout.write(
+      `\r[${(100).toFixed(1)}%] ${totalSeconds.toFixed(1)}s / ${totalSeconds.toFixed(1)}s\n`,
+    )
   })
   // FLAC errors on the decoder side will be emitted using this event
   .on('flac-error', (error) => {
@@ -51,5 +53,7 @@ decoder
 
 setInterval(() => {
   const { currentSeconds, percentage, totalSeconds } = decoder.getProgress()
-  process.stdout.write(`\r[${(percentage * 100).toFixed(1)}%] ${currentSeconds.toFixed(1)}s / ${totalSeconds.toFixed(1)}s`)
+  process.stdout.write(
+    `\r[${(percentage * 100).toFixed(1)}%] ${currentSeconds.toFixed(1)}s / ${totalSeconds.toFixed(1)}s`,
+  )
 }, 500).unref()

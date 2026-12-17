@@ -46,7 +46,7 @@ describe('cueSheetTrack', () => {
 
   it('isrc should throw if the string is not 12 bytes', () => {
     expect(() => {
-      (new CueSheetTrack()).isrc = 'ç'
+      new CueSheetTrack().isrc = 'ç'
     }).toThrow()
   })
 

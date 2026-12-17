@@ -43,15 +43,17 @@ describe('async', () => {
       })
 
       it('should reject if the progress callback throws an exception end mode', async () => {
-        await expect(() => testAsync(endMode, (c) => {
-          throw new Error(c)
-        })).rejects.toThrow('0')
+        await expect(() =>
+          testAsync(endMode, (c) => {
+            throw new Error(c)
+          }),
+        ).rejects.toThrow('0')
       })
 
       it('should reject if the progress callback rejects the promise end mode', async () => {
-        await expect(() => testAsync(endMode, (c) => Promise.reject(new Error(c))))
-          .rejects
-          .toThrow('0')
+        await expect(() => testAsync(endMode, (c) => Promise.reject(new Error(c)))).rejects.toThrow(
+          '0',
+        )
       })
     })
   })

@@ -8,12 +8,12 @@ export interface FileDecoderOptions extends DecoderOptions {
 }
 
 /**
- * FLAC decoder which reads a FLAC or Ogg/FLAC file and outputs
- * a interleaved raw PCM stream.
- * @emits metadata When a metadata block is received, the event will be fired
- * @emits format When the decoder knows the exact format of the flac
- * @emits flac-error When there is an error on the decoding
- * @emits end-link When chained decoding is enabled and a link finishes
+ * FLAC decoder which reads a FLAC or Ogg/FLAC file and outputs a interleaved raw PCM stream.
+ *
+ * @fires metadata When a metadata block is received, the event will be fired
+ * @fires format When the decoder knows the exact format of the flac
+ * @fires flac-error When there is an error on the decoding
+ * @fires end-link When chained decoding is enabled and a link finishes
  */
 export default class FileDecoder extends Readable implements BaseDecoder {
   constructor(options: FileDecoderOptions)

@@ -17,14 +17,14 @@ export { EnumValues } from './api/global.js'
 export function _testAsync(
   mode: 'reject' | 'exception' | 'resolve',
   progress: (char: string) => unknown,
-): Promise<true>;
+): Promise<true>
 
 /**
  * @internal for testing purposes
  */
-export function _coverageFlush(): void;
+export function _coverageFlush(): void
 
 /**
  * The N-API version used to build the native module. This is useful for debugging purposes.
  */
-export const napiVersion: number;
+export const napiVersion: number

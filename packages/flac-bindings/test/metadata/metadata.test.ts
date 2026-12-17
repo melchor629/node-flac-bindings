@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { metadata } from '#/api.js'
 import { gc } from '../helper/index.ts'
 
-const {
-  ApplicationMetadata,
-  Metadata,
-} = metadata
+const { ApplicationMetadata, Metadata } = metadata
 
 describe('metadata', () => {
   it('create metadata object should throw', () => {

@@ -1,6 +1,6 @@
 import http from 'node:http'
-import mic from 'mic'
 import { StreamEncoder } from 'flac-bindings'
+import mic from 'mic'
 // requires sox (macOS/Windows) or arecord (Linux)
 
 // here there are a lot of stuff to configure, change the script with the right value :)
@@ -33,12 +33,14 @@ const res = http.request('http://localhost:8000/stream', {
 
 micro
   .getAudioStream()
-  .pipe(new StreamEncoder({
-    bitsPerSample: 16,
-    channels: 1,
-    samplerate: 44100,
-    isOggStream: true,
-  }))
+  .pipe(
+    new StreamEncoder({
+      bitsPerSample: 16,
+      channels: 1,
+      samplerate: 44100,
+      isOggStream: true,
+    }),
+  )
   .pipe(res)
   .on('error', (error) => {
     console.error(error)

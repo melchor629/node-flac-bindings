@@ -14,8 +14,10 @@ const asyncVersion = async (file) => {
   await iterator.initAsync(file)
 
   // look for the tags metadata block
-  while (await iterator.nextAsync()
-    && iterator.getBlockType() !== format.MetadataType.VORBIS_COMMENT);
+  while (
+    (await iterator.nextAsync())
+    && iterator.getBlockType() !== format.MetadataType.VORBIS_COMMENT
+  );
 
   // if there is not vorbis comment already, create one
   if (iterator.getBlockType() !== format.MetadataType.VORBIS_COMMENT) {

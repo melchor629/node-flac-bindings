@@ -1,8 +1,5 @@
-import {
-  describe,
-  expect,
-  it as baseTest,
-} from 'vitest'
+import { describe, expect, it as baseTest } from 'vitest'
+import { metadata } from '#/api.js'
 import { api } from '#/index.js'
 import {
   audioFilesFixture,
@@ -11,7 +8,6 @@ import {
   loopPcmAudioFixture,
   tempFixture,
 } from '../helper/index.ts'
-import { metadata } from '#/api.js'
 
 const it = baseTest
   .extend(...audioFilesFixture)
@@ -22,7 +18,7 @@ const it = baseTest
 describe('encode & decode: sync api', () => {
   it('decode using stream (non-ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
-    const allBuffers: Buffer[][]= []
+    const allBuffers: Buffer[][] = []
     const dec = new api.DecoderBuilder().buildWithStream(
       callbacks.read,
       callbacks.seek,
@@ -50,7 +46,7 @@ describe('encode & decode: sync api', () => {
 
   it('decode using stream (ogg)', async ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.oga'), 'r')
-    const allBuffers: Buffer[][]= []
+    const allBuffers: Buffer[][] = []
     const dec = new api.DecoderBuilder().buildWithOggStream(
       callbacks.read,
       callbacks.seek,
@@ -77,7 +73,7 @@ describe('encode & decode: sync api', () => {
   })
 
   it('decode using file (non-ogg)', async ({ loopPcmAudio, pathForFile }) => {
-    const allBuffers: Buffer[][]= []
+    const allBuffers: Buffer[][] = []
     const dec = new api.DecoderBuilder().buildWithFile(
       pathForFile('loop.flac'),
       (_, buffers) => {
@@ -100,7 +96,7 @@ describe('encode & decode: sync api', () => {
   })
 
   it('decode using file (ogg)', async ({ loopPcmAudio, pathForFile }) => {
-    const allBuffers: Buffer[][]= []
+    const allBuffers: Buffer[][] = []
     const dec = new api.DecoderBuilder().buildWithOggFile(
       pathForFile('loop.oga'),
       (_, buffers) => {
@@ -139,7 +135,11 @@ describe('encode & decode: sync api', () => {
     expect(dec.finish()).not.toBeNull()
   })
 
-  it('decoder should be able to seek to a sample', ({ flacCallbacks, loopPcmAudio, pathForFile }) => {
+  it('decoder should be able to seek to a sample', ({
+    flacCallbacks,
+    loopPcmAudio,
+    pathForFile,
+  }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
     const dec = new api.DecoderBuilder().buildWithStream(
       callbacks.read,
@@ -262,14 +262,12 @@ describe('encode & decode: sync api', () => {
   })
 
   it('decoder can get total samples (file)', ({ pathForFile }) => {
-    const dec = new api.DecoderBuilder()
-      .setDecodeChainedStream(true)
-      .buildWithOggFile(
-        pathForFile('chained.oga'),
-        () => 0,
-        null,
-        (errorCode) => console.error(api.Decoder.ErrorStatusString[errorCode], errorCode),
-      )
+    const dec = new api.DecoderBuilder().setDecodeChainedStream(true).buildWithOggFile(
+      pathForFile('chained.oga'),
+      () => 0,
+      null,
+      (errorCode) => console.error(api.Decoder.ErrorStatusString[errorCode], errorCode),
+    )
 
     const totalSamples = dec.findTotalSamples()
     expect(dec.finish()).not.toBeNull()
@@ -279,17 +277,16 @@ describe('encode & decode: sync api', () => {
 
   it('decoder cannot get total samples (stream)', ({ flacCallbacks, pathForFile }) => {
     const callbacks = flacCallbacks.sync(api.Decoder, pathForFile('loop.flac'), 'r')
-    const dec = new api.DecoderBuilder()
-      .buildWithStream(
-        callbacks.read,
-        null,
-        null,
-        callbacks.length,
-        callbacks.eof,
-        () => 0,
-        null,
-        (errorCode) => console.error(api.Decoder.ErrorStatusString[errorCode], errorCode),
-      )
+    const dec = new api.DecoderBuilder().buildWithStream(
+      callbacks.read,
+      null,
+      null,
+      callbacks.length,
+      callbacks.eof,
+      () => 0,
+      null,
+      (errorCode) => console.error(api.Decoder.ErrorStatusString[errorCode], errorCode),
+    )
 
     const totalSamples = dec.findTotalSamples()
     expect(dec.finish()).not.toBeNull()
@@ -334,12 +331,7 @@ describe('encode & decode: sync api', () => {
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithStream(
-        callbacks.write,
-        callbacks.seek,
-        callbacks.tell,
-        null,
-      )
+      .buildWithStream(callbacks.write, callbacks.seek, callbacks.tell, null)
 
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
@@ -356,13 +348,7 @@ describe('encode & decode: sync api', () => {
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithOggStream(
-        callbacks.read,
-        callbacks.write,
-        callbacks.seek,
-        callbacks.tell,
-        null,
-      )
+      .buildWithOggStream(callbacks.read, callbacks.write, callbacks.seek, callbacks.tell, null)
 
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
@@ -378,10 +364,7 @@ describe('encode & decode: sync api', () => {
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-        (...args) => progressCallbackValues.push(args),
-      )
+      .buildWithFile(tmpFile.path, (...args) => progressCallbackValues.push(args))
 
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
@@ -398,10 +381,7 @@ describe('encode & decode: sync api', () => {
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithOggFile(
-        tmpFile.path,
-        (...args) => progressCallbackValues.push(args),
-      )
+      .buildWithOggFile(tmpFile.path, (...args) => progressCallbackValues.push(args))
 
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
@@ -412,7 +392,7 @@ describe('encode & decode: sync api', () => {
 
   it('encode with multi-threading (non-ogg)', async ({ loopPcmAudio, temp }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
-    const cpus = await (import('node:os').then((e) => Math.min(64, e.cpus().length)))
+    const cpus = await import('node:os').then((e) => Math.min(64, e.cpus().length))
 
     const progressCallbackValues: unknown[] = []
     const enc = new api.EncoderBuilder()
@@ -421,10 +401,7 @@ describe('encode & decode: sync api', () => {
       .setCompressionLevel(9)
       .setSampleRate(44100)
       .setNumThreads(cpus)
-      .buildWithFile(
-        tmpFile.path,
-        (...args) => progressCallbackValues.push(args),
-      )
+      .buildWithFile(tmpFile.path, (...args) => progressCallbackValues.push(args))
 
     expect(enc.numThreads).toBe(cpus)
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
@@ -442,19 +419,22 @@ describe('encode & decode: sync api', () => {
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-        (...args) => progressCallbackValues.push(args),
-      )
+      .buildWithFile(tmpFile.path, (...args) => progressCallbackValues.push(args))
 
-    expect(enc.process(await loopPcmAudio.getSplitFlacData(), loopPcmAudio.totalSamples)).toBeTruthy()
+    expect(
+      enc.process(await loopPcmAudio.getSplitFlacData(), loopPcmAudio.totalSamples),
+    ).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
 
     await loopPcmAudio.compare(tmpFile.path, 24)
     expect(progressCallbackValues).toHaveLength(41)
   })
 
-  it('encoder should emit streaminfo metadata block', async ({ flacCallbacks, loopPcmAudio, temp }) => {
+  it('encoder should emit streaminfo metadata block', async ({
+    flacCallbacks,
+    loopPcmAudio,
+    temp,
+  }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
     let metadataBlock: metadata.AnyMetadata | null = null
     const callbacks = flacCallbacks.sync(api.Encoder, tmpFile.path, 'w')
@@ -464,14 +444,9 @@ describe('encode & decode: sync api', () => {
       .setCompressionLevel(9)
       .setSampleRate(44100)
       .setMetadata([new api.metadata.VorbisCommentMetadata()])
-      .buildWithStream(
-        callbacks.write,
-        callbacks.seek,
-        callbacks.tell,
-        (metadata) => {
-          metadataBlock = metadata
-        },
-      )
+      .buildWithStream(callbacks.write, callbacks.seek, callbacks.tell, (metadata) => {
+        metadataBlock = metadata
+      })
 
     expect(enc.processInterleaved(await loopPcmAudio.getInterleavedFlacData())).toBeTruthy()
     expect(enc.finish()).not.toBeNull()
@@ -479,51 +454,56 @@ describe('encode & decode: sync api', () => {
     expect(metadataBlock).not.toBeNull()
     expect(metadataBlock).toBeInstanceOf(metadata.StreamInfoMetadata)
     expect(metadataBlock!.type).toBe(0)
-    expect((metadataBlock! as metadata.StreamInfoMetadata).totalSamples).toStrictEqual(loopPcmAudio.totalSamples)
+    expect((metadataBlock! as metadata.StreamInfoMetadata).totalSamples).toStrictEqual(
+      loopPcmAudio.totalSamples,
+    )
   })
 
-  it('encoder process should fail if invalid buffer size is sent', async ({ loopPcmAudio, temp }) => {
+  it('encoder process should fail if invalid buffer size is sent', async ({
+    loopPcmAudio,
+    temp,
+  }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-      )
+      .buildWithFile(tmpFile.path)
 
     const data = await loopPcmAudio.getSplitFlacData()
     expect(() => enc.process([data[0].subarray(4), data[1]], loopPcmAudio.totalSamples)).toThrow()
     expect(enc.finish()).not.toBeNull()
   })
 
-  it('encoder process should fail if invalid number of channels is sent', async ({ loopPcmAudio, temp }) => {
+  it('encoder process should fail if invalid number of channels is sent', async ({
+    loopPcmAudio,
+    temp,
+  }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-      )
+      .buildWithFile(tmpFile.path)
 
     const data = await loopPcmAudio.getSplitFlacData()
     expect(() => enc.process([data[0]], loopPcmAudio.totalSamples)).toThrow()
     expect(enc.finish()).not.toBeNull()
   })
 
-  it('encoder processInterleaved should fail if invalid buffer size is sent', async ({ loopPcmAudio, temp }) => {
+  it('encoder processInterleaved should fail if invalid buffer size is sent', async ({
+    loopPcmAudio,
+    temp,
+  }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-      )
+      .buildWithFile(tmpFile.path)
 
     const data = await loopPcmAudio.getInterleavedFlacData()
     expect(() => enc.processInterleaved(data.subarray(4), loopPcmAudio.totalSamples)).toThrow()
@@ -540,9 +520,7 @@ describe('encode & decode: sync api', () => {
       .setVerify(true)
       .setTotalSamplesEstimate(loopPcmAudio.totalSamples)
       .setLimitMinBitrate(false)
-      .buildWithFile(
-        tmpFile.path,
-      )
+      .buildWithFile(tmpFile.path)
 
     expect(enc.verify).toBeTruthy()
 
@@ -599,20 +577,22 @@ describe('encode & decode: sync api', () => {
     expect(enc.getNumThreads()).toBe(1)
   })
 
-  it('encoder should throw if built with sync but called async method', async ({ loopPcmAudio, temp }) => {
+  it('encoder should throw if built with sync but called async method', async ({
+    loopPcmAudio,
+    temp,
+  }) => {
     const tmpFile = await temp.createFile('encode-decode.sync-api')
     const enc = new api.EncoderBuilder()
       .setBitsPerSample(24)
       .setChannels(2)
       .setCompressionLevel(9)
       .setSampleRate(44100)
-      .buildWithFile(
-        tmpFile.path,
-        null,
-      )
+      .buildWithFile(tmpFile.path, null)
 
     const data = await loopPcmAudio.getInterleavedFlacData()
-    expect(() => enc.processInterleavedAsync(data)).toThrow(/This method cannot be called when Encoder has been created using synchronous method/)
+    expect(() => enc.processInterleavedAsync(data)).toThrow(
+      /This method cannot be called when Encoder has been created using synchronous method/,
+    )
 
     enc.finish()
   })
@@ -630,7 +610,9 @@ describe('encode & decode: sync api', () => {
       (errorCode) => console.error(api.Decoder.ErrorStatusString[errorCode], errorCode),
     )
 
-    expect(() => dec.processUntilEndOfMetadataAsync()).toThrow(/This method cannot be called when Decoder has been created using synchronous method/)
+    expect(() => dec.processUntilEndOfMetadataAsync()).toThrow(
+      /This method cannot be called when Decoder has been created using synchronous method/,
+    )
 
     dec.finish()
   })
@@ -658,24 +640,22 @@ describe('encode & decode: sync api', () => {
   })
 
   it('decoder builder can be reused', ({ pathForFile }) => {
-    const dec = new api.DecoderBuilder()
-      .buildWithFile(
-        pathForFile('loop.flac'),
-        () => api.Decoder.WriteStatus.CONTINUE,
-        null,
-        () => {},
-      )
+    const dec = new api.DecoderBuilder().buildWithFile(
+      pathForFile('loop.flac'),
+      () => api.Decoder.WriteStatus.CONTINUE,
+      null,
+      () => {},
+    )
 
     const builder = dec.finish()
     expect(builder).not.toBeNull()
 
-    const dec2 = builder!
-      .buildWithOggFile(
-        pathForFile('loop.oga'),
-        () => api.Decoder.WriteStatus.CONTINUE,
-        null,
-        () => {},
-      )
+    const dec2 = builder!.buildWithOggFile(
+      pathForFile('loop.oga'),
+      () => api.Decoder.WriteStatus.CONTINUE,
+      null,
+      () => {},
+    )
 
     expect(dec2.finish()).not.toBeNull()
   })

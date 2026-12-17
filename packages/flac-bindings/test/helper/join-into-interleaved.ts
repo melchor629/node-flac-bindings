@@ -2,6 +2,7 @@ import { fns } from '#/api.js'
 
 /**
  * Joins into interleaved
+ *
  * @param arrayOfArrayOfBuffers Array of array of buffers
  * @param bytesPerSample Number of bytes per sample (default 4)
  */
@@ -15,10 +16,7 @@ const joinIntoInterleaved = (arrayOfArrayOfBuffers: Buffer[][], bytesPerSample =
     totalProcessedSamples += samples
   }
 
-  return [
-    Buffer.concat(joinedBuffers),
-    totalProcessedSamples,
-  ] as const
+  return [Buffer.concat(joinedBuffers), totalProcessedSamples] as const
 }
 
 export default joinIntoInterleaved

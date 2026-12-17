@@ -18,28 +18,23 @@ describe('cueSheetMetadata', () => {
     expect(cs.type).toStrictEqual(MetadataType.CUESHEET)
   })
 
-  it(
-    'mediaCatalogNumber should store string with less than 129 bytes',
-    () => {
-      const cst = new CueSheetMetadata()
+  it('mediaCatalogNumber should store string with less than 129 bytes', () => {
+    const cst = new CueSheetMetadata()
 
-      cst.mediaCatalogNumber = '31A9-F6AB-979D-505'
+    cst.mediaCatalogNumber = '31A9-F6AB-979D-505'
 
-      expect(cst.mediaCatalogNumber).toBe('31A9-F6AB-979D-505')
-    },
-  )
+    expect(cst.mediaCatalogNumber).toBe('31A9-F6AB-979D-505')
+  })
 
-  it(
-    'mediaCatalogNumber should throw if the string has more then 128 bytes',
-    () => {
-      const cst = new CueSheetMetadata()
+  it('mediaCatalogNumber should throw if the string has more then 128 bytes', () => {
+    const cst = new CueSheetMetadata()
 
-      expect(() => {
-        cst.mediaCatalogNumber = 'this is a very long string that you should not care about because it is '
-                  + 'here only for the reason to throw an exception 🗿🤔🙃🤨'
-      }).toThrow()
-    },
-  )
+    expect(() => {
+      cst.mediaCatalogNumber =
+        'this is a very long string that you should not care about because it is '
+        + 'here only for the reason to throw an exception 🗿🤔🙃🤨'
+    }).toThrow()
+  })
 
   it('leadIn should work with numbers', () => {
     const cst = new CueSheetMetadata()
@@ -87,7 +82,7 @@ describe('cueSheetMetadata', () => {
   })
 
   it('isLegal() should return a string when error', () => {
-    expect(typeof (new CueSheetMetadata()).isLegal()).toBe('string')
+    expect(typeof new CueSheetMetadata().isLegal()).toBe('string')
   })
 
   it('isLegal() should return a true when ok', () => {
@@ -97,21 +92,15 @@ describe('cueSheetMetadata', () => {
     expect(typeof cs.isLegal()).toBe('string')
   })
 
-  it(
-    'calculateCddbId() should throw if the CueSheet is not a CD',
-    () => {
-      expect(() => (new CueSheetMetadata()).calculateCddbId()).toThrow()
-    },
-  )
+  it('calculateCddbId() should throw if the CueSheet is not a CD', () => {
+    expect(() => new CueSheetMetadata().calculateCddbId()).toThrow()
+  })
 
-  it(
-    'calculateCddbId() should return a number when the CueSheet is a CD',
-    () => {
-      const cs = new CueSheetMetadata()
-      cs.isCd = true
-      expect(typeof cs.calculateCddbId()).toBe('number')
-    },
-  )
+  it('calculateCddbId() should return a number when the CueSheet is a CD', () => {
+    const cs = new CueSheetMetadata()
+    cs.isCd = true
+    expect(typeof cs.calculateCddbId()).toBe('number')
+  })
 
   describe('track operations', () => {
     it('insertBlankTrack() should insert a new track', () => {
@@ -160,14 +149,11 @@ describe('cueSheetMetadata', () => {
       expect(() => cs.insertTrack(null!, cst)).toThrow()
     })
 
-    it(
-      'insertTrack() should throw if the track is not a CueSheetTrack',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('insertTrack() should throw if the track is not a CueSheetTrack', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.insertTrack(0, null!)).toThrow()
-      },
-    )
+      expect(() => cs.insertTrack(0, null!)).toThrow()
+    })
 
     it('setTrack() should replace the track', () => {
       const cs = new CueSheetMetadata()
@@ -255,23 +241,17 @@ describe('cueSheetMetadata', () => {
       expect(() => cs.trackResizeIndices(-1, 1)).toThrow()
     })
 
-    it(
-      'trackResizeIndices() should throw if the track number is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackResizeIndices() should throw if the track number is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackResizeIndices({} as never, 1)).toThrow()
-      },
-    )
+      expect(() => cs.trackResizeIndices({} as never, 1)).toThrow()
+    })
 
-    it(
-      'trackResizeIndices() should throw if the indices size is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackResizeIndices() should throw if the indices size is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackResizeIndices(0, {} as never)).toThrow()
-      },
-    )
+      expect(() => cs.trackResizeIndices(0, {} as never)).toThrow()
+    })
 
     it('trackInsertIndex() should work if the indices are valid', () => {
       const cs = new CueSheetMetadata()
@@ -282,110 +262,80 @@ describe('cueSheetMetadata', () => {
       expect(Array.from(cs)[0].count).toBe(1)
     })
 
-    it(
-      'trackInsertIndex() should throw if the track index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
-        const csi = new CueSheetIndex(1n, 2)
+    it('trackInsertIndex() should throw if the track index is invalid', () => {
+      const cs = new CueSheetMetadata()
+      const csi = new CueSheetIndex(1n, 2)
 
-        expect(() => cs.trackInsertIndex(0, 0, csi)).toThrow()
-        expect(cs.insertBlankTrack(0)).toBeTruthy()
-        expect(() => cs.trackInsertIndex(11, 0, csi)).toThrow()
-        expect(() => cs.trackInsertIndex(-1, 0, csi)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertIndex(0, 0, csi)).toThrow()
+      expect(cs.insertBlankTrack(0)).toBeTruthy()
+      expect(() => cs.trackInsertIndex(11, 0, csi)).toThrow()
+      expect(() => cs.trackInsertIndex(-1, 0, csi)).toThrow()
+    })
 
-    it(
-      'trackInsertIndex() should throw if the index index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
-        const csi = new CueSheetIndex(1n, 2)
-        cs.insertBlankTrack(0)
+    it('trackInsertIndex() should throw if the index index is invalid', () => {
+      const cs = new CueSheetMetadata()
+      const csi = new CueSheetIndex(1n, 2)
+      cs.insertBlankTrack(0)
 
-        expect(() => cs.trackInsertIndex(0, 99, csi)).toThrow()
-        expect(() => cs.trackInsertIndex(0, -1, csi)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertIndex(0, 99, csi)).toThrow()
+      expect(() => cs.trackInsertIndex(0, -1, csi)).toThrow()
+    })
 
-    it(
-      'trackInsertIndex() should throw if the track number is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertIndex() should throw if the track number is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(null!, 99, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertIndex(null!, 99, null!)).toThrow()
+    })
 
-    it(
-      'trackInsertIndex() should throw if the index number is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertIndex() should throw if the index number is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(0, null!, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertIndex(0, null!, null!)).toThrow()
+    })
 
-    it(
-      'trackInsertIndex() should throw if the index object is not CueSheetIndex',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertIndex() should throw if the index object is not CueSheetIndex', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertIndex(0, 1, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertIndex(0, 1, null!)).toThrow()
+    })
 
-    it(
-      'trackInsertBlankIndex() should work if the indices are valid',
-      () => {
-        const cs = new CueSheetMetadata()
-        cs.insertBlankTrack(0)
+    it('trackInsertBlankIndex() should work if the indices are valid', () => {
+      const cs = new CueSheetMetadata()
+      cs.insertBlankTrack(0)
 
-        expect(cs.trackInsertBlankIndex(0, 0)).toBeTruthy()
+      expect(cs.trackInsertBlankIndex(0, 0)).toBeTruthy()
 
-        expect(Array.from(cs)[0].count).toBe(1)
-      },
-    )
+      expect(Array.from(cs)[0].count).toBe(1)
+    })
 
-    it(
-      'trackInsertBlankIndex() should throw if the track index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertBlankIndex() should throw if the track index is invalid', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertBlankIndex(0, 0)).toThrow()
-        expect(cs.insertBlankTrack(0)).toBeTruthy()
-        expect(() => cs.trackInsertBlankIndex(11, 0)).toThrow()
-        expect(() => cs.trackInsertBlankIndex(-1, 0)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertBlankIndex(0, 0)).toThrow()
+      expect(cs.insertBlankTrack(0)).toBeTruthy()
+      expect(() => cs.trackInsertBlankIndex(11, 0)).toThrow()
+      expect(() => cs.trackInsertBlankIndex(-1, 0)).toThrow()
+    })
 
-    it(
-      'trackInsertBlankIndex() should throw if the index index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
-        cs.insertBlankTrack(0)
+    it('trackInsertBlankIndex() should throw if the index index is invalid', () => {
+      const cs = new CueSheetMetadata()
+      cs.insertBlankTrack(0)
 
-        expect(() => cs.trackInsertBlankIndex(0, 99)).toThrow()
-        expect(() => cs.trackInsertBlankIndex(0, -1)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertBlankIndex(0, 99)).toThrow()
+      expect(() => cs.trackInsertBlankIndex(0, -1)).toThrow()
+    })
 
-    it(
-      'trackInsertBlankIndex() should throw if the track index is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertBlankIndex() should throw if the track index is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertBlankIndex(null!, 1)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertBlankIndex(null!, 1)).toThrow()
+    })
 
-    it(
-      'trackInsertBlankIndex() should throw if the index index is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackInsertBlankIndex() should throw if the index index is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackInsertBlankIndex(0, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackInsertBlankIndex(0, null!)).toThrow()
+    })
 
     it('trackDeleteIndex() should work if the indices are valid', () => {
       const cs = new CueSheetMetadata()
@@ -397,46 +347,34 @@ describe('cueSheetMetadata', () => {
       expect(Array.from(cs)[0].count).toBe(0)
     })
 
-    it(
-      'trackDeleteIndex() should throw if the track index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackDeleteIndex() should throw if the track index is invalid', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackDeleteIndex(0, 0)).toThrow()
-        expect(cs.insertBlankTrack(0)).toBeTruthy()
-        expect(() => cs.trackDeleteIndex(34, 0)).toThrow()
-        expect(() => cs.trackDeleteIndex(-1, 0)).toThrow()
-      },
-    )
+      expect(() => cs.trackDeleteIndex(0, 0)).toThrow()
+      expect(cs.insertBlankTrack(0)).toBeTruthy()
+      expect(() => cs.trackDeleteIndex(34, 0)).toThrow()
+      expect(() => cs.trackDeleteIndex(-1, 0)).toThrow()
+    })
 
-    it(
-      'trackDeleteIndex() should throw if the index index is invalid',
-      () => {
-        const cs = new CueSheetMetadata()
-        expect(cs.insertBlankTrack(0)).toBeTruthy()
+    it('trackDeleteIndex() should throw if the index index is invalid', () => {
+      const cs = new CueSheetMetadata()
+      expect(cs.insertBlankTrack(0)).toBeTruthy()
 
-        expect(() => cs.trackDeleteIndex(0, 12)).toThrow()
-        expect(() => cs.trackDeleteIndex(0, -1)).toThrow()
-      },
-    )
+      expect(() => cs.trackDeleteIndex(0, 12)).toThrow()
+      expect(() => cs.trackDeleteIndex(0, -1)).toThrow()
+    })
 
-    it(
-      'trackDeleteIndex() should throw if the track index is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackDeleteIndex() should throw if the track index is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackDeleteIndex(null!, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackDeleteIndex(null!, null!)).toThrow()
+    })
 
-    it(
-      'trackDeleteIndex() should throw if the index index is not a number',
-      () => {
-        const cs = new CueSheetMetadata()
+    it('trackDeleteIndex() should throw if the index index is not a number', () => {
+      const cs = new CueSheetMetadata()
 
-        expect(() => cs.trackDeleteIndex(0, null!)).toThrow()
-      },
-    )
+      expect(() => cs.trackDeleteIndex(0, null!)).toThrow()
+    })
   })
 
   describe('gc', () => {

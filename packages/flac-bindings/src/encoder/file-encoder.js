@@ -39,7 +39,10 @@ class FileEncoder extends Writable {
   }
 
   _writev(chunks, callback) {
-    return this._baseEncoder.processChunks(chunks.map(({ chunk }) => chunk), callback)
+    return this._baseEncoder.processChunks(
+      chunks.map(({ chunk }) => chunk),
+      callback,
+    )
   }
 
   _final(callback) {

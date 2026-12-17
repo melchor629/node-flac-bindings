@@ -7,16 +7,14 @@ export interface DecoderOptions {
   /** Enables chaining decoding. Emits `end-link` when a link is finished. */
   isChainedStream?: boolean
   /**
-  * If set to true, it will emit the `metadata` for each metadata block.
-  * If set to an array, it will only emit `metadata` for the types
-  * specified in it.
-  **/
-  metadata?: (format.MetadataType[keyof format.MetadataType])[] | true
+   * If set to true, it will emit the `metadata` for each metadata block. If set to an array, it
+   * will only emit `metadata` for the types specified in it.
+   */
+  metadata?: format.MetadataType[keyof format.MetadataType][] | true
   /**
-  * If set to `true`, samples will be 32 bit integers. By default, this
-  * value is `false`, except when the flac is 24 bit. When `false`, the
-  * output will be `bitsPerSample` bit.
-  **/
+   * If set to `true`, samples will be 32 bit integers. By default, this value is `false`, except
+   * when the flac is 24 bit. When `false`, the output will be `bitsPerSample` bit.
+   */
   outputAs32?: boolean
 }
 
@@ -37,7 +35,10 @@ export interface DecoderPosition {
   position: number
   /** Total samples (if flac provides it) */
   totalSamples: number
-  /** Value between 0 and 1 that represents the percentage of samples decoded (or NaN if there is no total samples) */
+  /**
+   * Value between 0 and 1 that represents the percentage of samples decoded (or NaN if there is no
+   * total samples)
+   */
   percentage: number
   /** Total seconds (if flac provides it) */
   totalSeconds: number

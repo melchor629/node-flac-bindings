@@ -1,10 +1,33 @@
 {
   "name": "@melchor629/flac-bindings-lib",
   "version": "5.0.0",
-  "libflac": "1.5.0",
-  "libogg": "1.3.6",
   "description": "libflac bindings to node.js with easy to use API (native library source)",
+  "keywords": [
+    "binding",
+    "decoder",
+    "encoder",
+    "flac"
+  ],
+  "license": "ISC",
+  "author": "melchor9000",
   "repository": "https://github.com/melchor629/node-flac-bindings/",
+  "funding": {
+    "type": "individual",
+    "url": "https://ko-fi.com/melchor629"
+  },
+  "binary": {
+    "napi_versions": [
+      10
+    ]
+  },
+  "files": [
+    "src/*",
+    "flac-bindings.d.ts",
+    "flac-bindings.js",
+    "flac-build.js",
+    "CMakeLists.txt",
+    "README.md"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -17,18 +40,10 @@
     "postinstall": "node flac-build.js",
     "prebuild": "node flac-prebuild.js"
   },
-  "keywords": [
-    "flac",
-    "encoder",
-    "decoder",
-    "binding"
-  ],
-  "author": "melchor9000",
-  "license": "ISC",
   "dependencies": {
     "cmake-js": "^9.0.0",
-    "obug": "^3.0.0",
-    "node-addon-api": "^8.5.0"
+    "node-addon-api": "^8.5.0",
+    "obug": "^3.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -37,24 +52,9 @@
     "tar-stream": "^3.0.0"
   },
   "engines": {
-    "node": ">=22.22.2",
-    "electron": ">=35.0.0"
+    "electron": ">=35.0.0",
+    "node": ">=22.22.2"
   },
-  "binary": {
-    "napi_versions": [
-      10
-    ]
-  },
-  "funding": {
-    "type": "individual",
-    "url": "https://ko-fi.com/melchor629"
-  },
-  "files": [
-    "src/*",
-    "flac-bindings.d.ts",
-    "flac-bindings.js",
-    "flac-build.js",
-    "CMakeLists.txt",
-    "README.md"
-  ]
+  "libflac": "1.5.0",
+  "libogg": "1.3.6"
 }

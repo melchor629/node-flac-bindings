@@ -5,7 +5,8 @@
   ],
   "type": "module",
   "scripts": {
-    "lint": "oxlint",
+    "lint": "oxlint && oxfmt --check",
+    "format": "oxfmt",
     "test": "cd packages/flac-bindings && vitest run"
   },
   "devDependencies": {

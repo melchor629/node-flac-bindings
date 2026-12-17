@@ -266,7 +266,7 @@ describe('vorbisCommentMetadata', () => {
     const vc = new VorbisCommentMetadata()
     vc.insertComment(0, 'TITLE=me')
     vc.appendComment('TITLE=mo')
-//
+    //
     const ret = vc.removeEntriesMatching('TITLE')
 
     expect(ret).toBe(2)

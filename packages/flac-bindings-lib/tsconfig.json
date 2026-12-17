@@ -3,9 +3,7 @@
     "module": "node20",
     "moduleResolution": "node16",
     "target": "ES2024",
-    "lib": [
-      "ES2024"
-    ],
+    "lib": ["ES2024"],
     "noImplicitAny": true,
     "noImplicitThis": true,
     "strict": true,
@@ -13,12 +11,7 @@
     "noEmit": true,
     "allowJs": true,
     "checkJs": true,
-    "types": [
-      "node"
-    ],
+    "types": ["node"]
   },
-  "include": [
-    "*.ts",
-    "*.js"
-  ]
+  "include": ["*.ts", "*.js"]
 }
