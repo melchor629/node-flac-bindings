@@ -2,6 +2,7 @@
   "include": ["test/**/*.ts", "test/**/*.js"],
   "compilerOptions": {
     "lib": ["ESNext"],
+    "target": "esnext",
     "composite": true,
     "emitDeclarationOnly": true,
     "allowImportingTsExtensions": true,
