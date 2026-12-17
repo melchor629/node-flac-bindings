@@ -12,9 +12,9 @@ export type FixtureFn<RequiredContext extends object, Type> = (
   opts: { onCleanup: (fn: () => Promise<void>) => void },
 ) => Type | Promise<Type>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
 type MakeRequiredContext<
   Fixtures extends Fixture[],
+  // oxlint-disable-next-line typescript/no-empty-object-type
   Accum extends object = {},
 > = Fixtures extends []
   ? Accum
