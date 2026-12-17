@@ -1,6 +1,6 @@
 {
   "name": "flac-bindings",
-  "version": "5.0.0",
+  "version": "5.1.0-alpha.1",
   "description": "libflac bindings to node.js with easy to use API",
   "keywords": [
     "binding",
@@ -66,7 +66,7 @@
     "vitest": "^5.0.0"
   },
   "peerDependencies": {
-    "@melchor629/flac-bindings-lib": "5.0.0"
+    "@melchor629/flac-bindings-lib": "5.1.0-alpha.1"
   },
   "peerDependenciesMeta": {
     "@melchor629/flac-bindings-lib": {
@@ -74,14 +74,14 @@
     }
   },
   "optionalDependencies": {
-    "@melchor629/flac-bindings-lib-darwin-arm64": "5.0.0",
-    "@melchor629/flac-bindings-lib-darwin-x64": "5.0.0",
-    "@melchor629/flac-bindings-lib-linux-glibc-arm64": "5.0.0",
-    "@melchor629/flac-bindings-lib-linux-glibc-x64": "5.0.0",
-    "@melchor629/flac-bindings-lib-linux-musl-arm64": "5.0.0",
-    "@melchor629/flac-bindings-lib-linux-musl-x64": "5.0.0",
-    "@melchor629/flac-bindings-lib-win32-x64": "5.0.0",
-    "@melchor629/flac-bindings-lib-win32-x86": "5.0.0"
+    "@melchor629/flac-bindings-lib-darwin-arm64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-darwin-x64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-linux-glibc-arm64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-linux-glibc-x64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-linux-musl-arm64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-linux-musl-x64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-win32-x64": "5.1.0-alpha.1",
+    "@melchor629/flac-bindings-lib-win32-x86": "5.1.0-alpha.1"
   },
   "engines": {
     "electron": ">=35.0.0",

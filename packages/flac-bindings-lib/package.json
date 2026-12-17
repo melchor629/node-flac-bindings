@@ -1,6 +1,6 @@
 {
   "name": "@melchor629/flac-bindings-lib",
-  "version": "5.0.0",
+  "version": "5.1.0-alpha.1",
   "description": "libflac bindings to node.js with easy to use API (native library source)",
   "keywords": [
     "binding",
