@@ -12,13 +12,9 @@
   "devDependencies": {
     "@melchor629/oxfmt-config": "^0.1.0",
     "@melchor629/oxlint-config": "^0.1.2",
-    "@vitest/eslint-plugin": "^1.1.8",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^6.0.0"
-  },
-  "allowScripts": {
-    "unrs-resolver@1.12.2": true
   }
 }
